@@ -1,13 +1,28 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { runInNewContext } from "node:vm";
 
 const root = process.cwd();
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const icons = {
+  "assets/favicon-32.png": 32,
+  "assets/apple-touch-icon.png": 180,
+  "assets/favicon-192.png": 192,
+  "assets/favicon-512.png": 512,
+};
 const required = [
   "index.html",
   "assets/styles.css",
   "assets/content.js",
   "assets/app.js",
+  "assets/effects.js",
+  "assets/architecture.svg",
+  "assets/fonts/manrope-cyrillic-wght-normal.woff2",
+  "assets/fonts/manrope-latin-wght-normal.woff2",
+  "assets/fonts/Manrope-LICENSE.txt",
+  "favicon.ico",
+  ...Object.keys(icons),
   "assets/favicon.svg",
   "assets/og-cover.png",
   "robots.txt",
@@ -24,12 +39,14 @@ for (const file of required) {
 
 const html = readFileSync(join(root, "index.html"), "utf8");
 const requiredFragments = [
-  "<title>Mark Kikhtenko | Beyond CV</title>",
+  "<title>Mark Kikhtenko — Engineering Portfolio</title>",
+  "@Kikhtenko_Mark",
+  'href="https://t.me/Kikhtenko_Mark"',
   'rel="canonical" href="https://markkikhtenko.github.io/"',
   'property="og:image"',
   'name="twitter:card" content="summary_large_image"',
-  'src="assets/content.js?v=1.0.0"',
-  'src="assets/app.js?v=1.0.0"',
+  ...["content", "effects", "app"].map((file) => `src="assets/${file}.js?v=${version}"`),
+  `href="assets/styles.css?v=${version}"`,
 ];
 for (const fragment of requiredFragments) {
   if (!html.includes(fragment))
@@ -39,6 +56,15 @@ for (const fragment of requiredFragments) {
 const ids = new Set(
   [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]),
 );
+const groups = runInNewContext(readFileSync("assets/content.js", "utf8") + "\ngroups");
+const stages = [...html.matchAll(/class="step" href="#group-([^"]+)"[\s\S]*?class="eyebrow">([^<]+)/g)];
+if (stages.length !== groups.length) errors.push("Missing career stage");
+for (const [i, group] of groups.entries()) {
+  ids.add("group-" + group.id);
+  const stage = stages.at(-1 - i);
+  if (stage?.[1] !== group.id || stage[2] !== group.period)
+    errors.push(`Career path does not match project group ${group.id}`);
+}
 for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) {
   if (!ids.has(anchor)) errors.push(`Broken internal anchor: #${anchor}`);
 }
@@ -54,6 +80,8 @@ for (const [, attribute, target] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
 for (const file of [
   "assets/content.js",
   "assets/app.js",
+  "assets/effects.js",
+  "scripts/build.mjs",
   "scripts/serve.mjs",
   "scripts/validate.mjs",
 ]) {
@@ -65,7 +93,7 @@ for (const file of [
 }
 
 const publicText = required
-  .filter((file) => existsSync(join(root, file)) && extname(file) !== ".png")
+  .filter((file) => existsSync(join(root, file)) && ![".png", ".ico", ".woff2"].includes(extname(file)))
   .map((file) => readFileSync(join(root, file), "utf8"))
   .join("\n");
 if (/[A-Z]:\\Users\\|\/Users\/[^/]+\//i.test(publicText)) {
@@ -79,18 +107,26 @@ if (
   errors.push("A possible credential is present in public files");
 }
 
-const pngPath = join(root, "assets/og-cover.png");
-if (existsSync(pngPath)) {
-  const png = readFileSync(pngPath);
+for (const [, username] of publicText.matchAll(/https:\/\/t\.me\/(\w+)/gi)) {
+  if (username !== "Kikhtenko_Mark") errors.push("Unexpected Telegram link");
+}
+const manifest = JSON.parse(readFileSync("site.webmanifest", "utf8"));
+for (const icon of manifest.icons) {
+  if (!existsSync(icon.src)) errors.push(`Missing manifest icon: ${icon.src}`);
+}
+for (const [path, width] of Object.entries({ ...icons, "assets/og-cover.png": 1200 })) {
+  if (!existsSync(path)) continue;
+  const height = width === 1200 ? 630 : width;
+  const png = readFileSync(path);
   const isPng = png
     .subarray(0, 8)
     .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  if (!isPng) errors.push("assets/og-cover.png is not a valid PNG");
+  if (!isPng) errors.push(`${path} is not a valid PNG`);
   if (
     isPng &&
-    (png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630)
+    (png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height)
   ) {
-    errors.push("assets/og-cover.png must be 1200×630");
+    errors.push(`${path} must be ${width}×${height}`);
   }
 }
 

@@ -11,18 +11,19 @@ const arrow =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M8 5h11v11"/></svg>';
 function detail(c, printing = false) {
   let html = "";
+  const heading = printing ? "h4" : "h3";
   if (!printing)
     html += `<div class="eyebrow">${esc(c.type)}</div><h2 id="dialogTitle">${esc(c.title)}</h2><p>${esc(c.summary)}</p>`;
   if (c.metrics)
     html += `<div class="detail-metrics">${c.metrics.map(([v, l]) => `<div class="detail-metric"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("")}</div>`;
-  html += `<div class="detail-section"><h4>Контекст</h4><p>${esc(c.context)}</p></div><div class="detail-section"><h4>Моя роль</h4><p>${esc(c.role)}</p></div><div class="detail-section"><h4>Что конкретно делал</h4><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Что конкретно делал</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if (c.diagram)
-    html += `<div class="detail-section"><h4>Концептуальная схема</h4><div class="schematic" aria-label="Упрощенная схема взаимодействия">${c.diagram.map(([v, t]) => (t === "link" ? `<div class="connector"><b>↔</b>${esc(v)}</div>` : `<div class="node ${t === "core" ? "core" : ""}">${esc(v)}</div>`)).join("")}</div></div>`;
+    html += `<div class="detail-section"><${heading}>Концептуальная схема</${heading}><div class="schematic" role="group" aria-label="Упрощенная схема взаимодействия">${c.diagram.map(([v, t]) => (t === "link" ? `<div class="connector"><b>↔</b>${esc(v)}</div>` : `<div class="node ${t === "core" ? "core" : ""}">${esc(v)}</div>`)).join("")}</div></div>`;
   if (c.extra)
-    html += `<div class="detail-section"><h4>Охват</h4><p>${esc(c.extra)}</p></div>`;
-  html += `<div class="detail-section outcome"><h4>Результат</h4><p>${esc(c.result)}</p></div>`;
+    html += `<div class="detail-section"><${heading}>Охват</${heading}><p>${esc(c.extra)}</p></div>`;
+  html += `<div class="detail-section outcome"><${heading}>Результат</${heading}><p>${esc(c.result)}</p></div>`;
   if (c.sources)
-    html += `<div class="detail-section"><h4>Публичные источники</h4><div class="source-links">${c.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div></div>`;
+    html += `<div class="detail-section"><${heading}>Публичные источники</${heading}><div class="source-links">${c.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div></div>`;
   if (c.note) html += `<p class="detail-note">${esc(c.note)}</p>`;
   return html;
 }
@@ -30,11 +31,11 @@ function render() {
   $("#projectGroups").innerHTML = groups
     .map(
       (g) =>
-        `<section class="group" data-group="${g.id}" aria-labelledby="group-${g.id}"><div class="group-header"><div class="group-index">${g.number}</div><div><h3 id="group-${g.id}">${esc(g.title)}</h3><p>${esc(g.subtitle)}</p></div><div class="period">${esc(g.period)}</div></div><div class="cards">${cases
+        `<section class="group" data-group="${g.id}" aria-labelledby="group-${g.id} role-${g.id}"><div class="group-header"><div class="group-index">${g.number}</div><div><h3 tabindex="-1" id="group-${g.id}">${esc(g.title)}</h3><p id="role-${g.id}">${esc(g.subtitle)}</p></div><div class="period">${esc(g.period)}</div></div><div class="cards">${cases
           .filter((c) => c.group === g.id)
           .map(
             (c) =>
-              `<article id="case-${c.id}" class="case ${c.feature ? "feature" : ""}" data-id="${c.id}"><div class="case-inner"><div class="case-top"><span class="index">CASE ${c.num}</span><span class="case-type ${c.id === "balakovo" ? "gold" : ""}">${esc(c.type)}</span></div><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="case-bottom"><span class="case-metric">${esc(c.metric)}</span><button class="open-case" data-open="${c.id}" aria-label="Открыть кейс: ${esc(c.title)}">Подробнее ${arrow}</button></div></div><div class="case-detail-print">${detail(c, true)}</div></article>`,
+              `<article id="case-${c.id}" class="case ${c.cat.includes("architecture") ? "architecture-case" : ""} ${c.feature ? "feature" : ""}" data-id="${c.id}"><div class="case-inner"><div class="case-top"><span class="index">CASE ${c.num}</span><span class="case-type ${c.id === "balakovo" ? "gold" : ""}">${esc(c.type)}</span></div><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="case-bottom"><span class="case-metric">${esc(c.metric)}</span><button class="open-case" data-open="${c.id}" aria-label="Подробнее о кейсе ${esc(c.title)}">Подробнее ${arrow}</button></div></div><div class="case-detail-print">${detail(c, true)}</div></article>`,
           )
           .join("")}</div></section>`,
     )
@@ -69,7 +70,12 @@ function applyFilter(f) {
 function openCase(id, fromHash = false) {
   const c = cases.find((x) => x.id === id);
   if (!c) return;
-  lastFocus = document.activeElement;
+  if (!dialog.open) lastFocus = document.activeElement;
+  else if (!motionPreference.matches)
+    $("#dialogContent").animate(
+      [{ opacity: 0.15, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+      { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" },
+    );
   activeCase = id;
   $("#dialogLabel").textContent =
     `CASE ${c.num} / ${groups.find((g) => g.id === c.group).title}`;
@@ -82,7 +88,8 @@ function openCase(id, fromHash = false) {
     `<div class="dialog-controls">${i > 0 ? `<button class="button" data-open="${visible[i - 1].id}">← Предыдущий</button>` : ""}${i >= 0 && i < visible.length - 1 ? `<button class="button" data-open="${visible[i + 1].id}">Следующий →</button>` : ""}<button class="button" id="copyCase">Копировать описание</button></div>`;
   if (!dialog.open) {
     dialog.showModal();
-    document.body.style.overflow = "hidden";
+    document.documentElement.classList.add("dialog-open");
+    dialog.append($("#toast"));
   }
   dialog.scrollTop = 0;
   $("#closeDialog").focus();
@@ -96,7 +103,8 @@ function closeCase() {
   if (dialog.open) dialog.close();
 }
 dialog.addEventListener("close", () => {
-  document.body.style.overflow = "";
+  document.documentElement.classList.remove("dialog-open");
+  document.body.append($("#toast"));
   activeCase = null;
   if (location.hash.startsWith("#case-")) {
     try {
@@ -144,9 +152,52 @@ async function copyText(t) {
     toast("Не удалось скопировать. Выделите текст вручную.");
   }
 }
+const projectList = $("#projectGroups");
+let fading;
+function changeFilter(filter) {
+  fading?.cancel();
+  if (currentFilter === filter) return;
+  if (motionPreference.matches) return applyFilter(filter);
+
+  fading = projectList.animate({ opacity: [1, 0] }, 150);
+  fading.onfinish = () => {
+    applyFilter(filter);
+    projectList.animate(
+      [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+      { duration: 330, easing: "cubic-bezier(.22,1,.36,1)" },
+    );
+  };
+}
+
+let highlightTimer;
+function visitStage(link) {
+  fading?.cancel();
+  const heading = $(link.hash);
+  const group = heading.closest(".group");
+  if (group.querySelector(".case.hidden")) {
+    // Restore the full group without jumping when earlier rows reappear.
+    const top = link.getBoundingClientRect().top;
+    applyFilter("all");
+    window.scrollBy({ top: link.getBoundingClientRect().top - top, behavior: "instant" });
+  }
+  clearTimeout(highlightTimer);
+  $(".group.highlight")?.classList.remove("highlight");
+  group.classList.add("highlight");
+  highlightTimer = setTimeout(() => group.classList.remove("highlight"), 2600);
+  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  heading.focus({ preventScroll: true });
+  group.scrollIntoView({ block: "start" });
+}
+
 document.addEventListener("click", (e) => {
+  const stage = e.target.closest(".step");
+  if (stage && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+    e.preventDefault();
+    visitStage(stage);
+    return;
+  }
   const f = e.target.closest("[data-filter]");
-  if (f) applyFilter(f.dataset.filter);
+  if (f) changeFilter(f.dataset.filter);
   const o = e.target.closest("[data-open]");
   if (o) openCase(o.dataset.open);
   if (e.target.closest("#copyCase")) {
@@ -159,120 +210,24 @@ document.addEventListener("click", (e) => {
 });
 $("#closeDialog").addEventListener("click", closeCase);
 $("#printBtn").addEventListener("click", () => window.print());
-window.addEventListener("hashchange", () => {
-  if (location.hash.startsWith("#case-"))
-    openCase(location.hash.slice(6), true);
-  else if (dialog.open) closeCase();
-});
-render();
-if (location.hash.startsWith("#case-")) openCase(location.hash.slice(6), true);
-if ("IntersectionObserver" in window) {
-  const obs = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting)
-          document
-            .querySelectorAll(".navlinks a")
-            .forEach((a) =>
-              a.classList.toggle(
-                "active",
-                a.getAttribute("href") === "#" + en.target.id,
-              ),
-            );
-      });
-    },
-    { rootMargin: "-20% 0px -65% 0px" },
-  );
-  ["projects", "career", "skills", "contact"].forEach((id) =>
-    obs.observe(document.getElementById(id)),
-  );
-}
+async function followCaseLink() {
+  const hash = location.hash;
+  if (!hash.startsWith("#case-")) return closeCase();
+  const id = hash.slice(6);
+  if (cases.some((item) => item.id === id)) return openCase(id, true);
 
-// Progressive motion: content remains visible without motion support, or reduced-motion preference.
-(() => {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const meter = document.querySelector(".scroll-meter");
-  let raf = 0;
-  function progress() {
-    raf = 0;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    meter.style.transform = `scaleX(${max > 0 ? Math.max(0, Math.min(1, scrollY / max)) : 0})`;
-  }
-  addEventListener(
-    "scroll",
-    () => {
-      if (!raf) raf = requestAnimationFrame(progress);
-    },
-    { passive: true },
-  );
-  addEventListener("resize", progress);
-  progress();
-  if (!reduced.matches && "IntersectionObserver" in window) {
-    document.body.classList.add("motion-ready");
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("in-view");
-            obs.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px 24px 0px" },
-    );
-    document
-      .querySelectorAll(
-        ".metric,.award,.sectionhead,.group-header,.case,.step,.skill,.contact",
-      )
-      .forEach((el, i) => {
-        el.classList.add("enter");
-        el.style.setProperty("--delay", `${(i % 3) * 55}ms`);
-        if (
-          el.getBoundingClientRect().top < innerHeight - 20 &&
-          el.getBoundingClientRect().bottom >= 0
-        )
-          el.classList.add("in-view");
-        else obs.observe(el);
-      });
-    document.querySelectorAll(".case").forEach((el) => {
-      el.addEventListener(
-        "pointermove",
-        (ev) => {
-          if (ev.pointerType === "touch") return;
-          const r = el.getBoundingClientRect();
-          el.style.setProperty("--mx", `${ev.clientX - r.left}px`);
-          el.style.setProperty("--my", `${ev.clientY - r.top}px`);
-        },
-        { passive: true },
-      );
-    });
-  }
-  const previousApply = applyFilter;
-  applyFilter = function (f) {
-    previousApply(f);
-    document.querySelectorAll(".case:not(.hidden)").forEach((el, i) => {
-      el.classList.add("in-view");
-      el.classList.remove("filter-in");
-      if (!reduced.matches) {
-        void el.offsetWidth;
-        el.classList.add("filter-in");
-        el.style.animationDelay = `${Math.min(i, 5) * 35}ms`;
-      }
-    });
-    document
-      .querySelectorAll(".group:not(.hidden) .group-header")
-      .forEach((el) => el.classList.add("in-view"));
-    progress();
-  };
-  const previousOpen = openCase;
-  openCase = function (id, fromHash = false) {
-    const wasOpen = dialog.open;
-    previousOpen(id, fromHash);
-    if (wasOpen && !reduced.matches) {
-      const el = $("#dialogContent");
-      el.classList.remove("case-swap");
-      void el.offsetWidth;
-      el.classList.add("case-swap");
-    }
-  };
-})();
+  // Recognize old bookmarks without publishing the retired slugs in the page.
+  if (!/^[a-z]{4}$/.test(id) || !crypto.subtle) return;
+  const redirects = new Map([
+    ["b880a1e10876e7c615d628c818840c1cea040382ba765b32ed077a0058d6ba18", "lab-integration"],
+    ["bd1fb8c1049568cea3d8efed17100707e8c794141f99f03590e140ed96b472c6", "project-recovery"],
+  ]);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
+  const key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const target = redirects.get(key);
+  if (target && location.hash === hash) openCase(target);
+}
+window.addEventListener("hashchange", followCaseLink);
+render();
+followCaseLink();
+mountEffects();

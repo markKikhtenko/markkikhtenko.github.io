@@ -29,15 +29,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Validate static site
-        run: npm run validate
-
-      - name: Prepare deployment artifact
-        shell: bash
-        run: |
-          mkdir -p dist
-          cp index.html robots.txt sitemap.xml site.webmanifest .nojekyll dist/
-          cp -R assets dist/assets
+      - name: Validate and prepare deployment artifact
+        run: npm run build
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

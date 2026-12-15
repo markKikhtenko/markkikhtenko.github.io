@@ -1,12 +1,13 @@
 {
   "name": "beyond-cv",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Mark Kikhtenko's interactive professional portfolio.",
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "build": "npm run validate && node scripts/build.mjs"
   },
   "engines": {
     "node": ">=20"

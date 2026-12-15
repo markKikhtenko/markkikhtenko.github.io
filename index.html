@@ -14,7 +14,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content="Beyond CV" />
-    <meta property="og:title" content="Mark Kikhtenko | Beyond CV" />
+    <meta property="og:title" content="Mark Kikhtenko — Engineering Portfolio" />
     <meta
       property="og:description"
       content="More than a résumé. Архитектура решений, интеграции, IT delivery и инженерные инициативы."
@@ -31,7 +31,7 @@
       content="Mark Kikhtenko — Beyond CV. More than a résumé."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Mark Kikhtenko | Beyond CV" />
+    <meta name="twitter:title" content="Mark Kikhtenko — Engineering Portfolio" />
     <meta
       name="twitter:description"
       content="More than a résumé. Профессиональное технологическое портфолио."
@@ -41,12 +41,18 @@
       content="https://markkikhtenko.github.io/assets/og-cover.png"
     />
     <link rel="canonical" href="https://markkikhtenko.github.io/" />
-    <link rel="icon" href="assets/favicon.svg?v=1.0.0" type="image/svg+xml" />
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="assets/favicon.svg?v=1.1.0" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="site.webmanifest" />
-    <title>Mark Kikhtenko | Beyond CV</title>
-    <link rel="stylesheet" href="assets/styles.css?v=1.0.0" />
+    <title>Mark Kikhtenko — Engineering Portfolio</title>
+    <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/styles.css?v=1.1.0" />
   </head>
   <body id="top">
+    <div class="ambient" aria-hidden="true"></div>
     <div class="scroll-meter" aria-hidden="true"></div>
     <header class="top">
       <nav aria-label="Главная навигация" class="shell nav">
@@ -54,17 +60,10 @@
           class="navbrand"
           href="#top"
           aria-label="Beyond CV — к началу страницы"
-          ><span aria-hidden="true" class="brand-symbol"
-            ><svg fill="none" viewbox="0 0 32 32">
-              <path
-                d="M5 24V8l11 11L27 8v16M5 8l11 11"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2.6"
-              ></path></svg></span
-          ><span>BEYOND CV</span></a
         >
+          <img class="brand-symbol" src="assets/favicon.svg?v=1.1.0" alt="" width="42" height="42" />
+          <span>BEYOND CV</span>
+        </a>
         <div class="navlinks">
           <a href="#projects">Проекты</a><a href="#career">Опыт</a
           ><a href="#skills">Компетенции</a><a href="#contact">Контакты</a>
@@ -90,7 +89,7 @@
           </div>
           <h1 id="name">Mark<span>Kikhtenko</span></h1>
           <div class="role">
-            Solution Architecture · System Integration · IT Delivery
+            Solution&nbsp;Architecture <b>·</b> System&nbsp;Integration <b>·</b> IT&nbsp;Delivery
           </div>
           <p class="intro">
             Проектирую технологические решения и сопровождаю внедрение
@@ -100,25 +99,30 @@
           </p>
           <div class="actions">
             <a class="button primary" href="#projects"
-              >Смотреть проекты <span aria-hidden="true">↘</span></a
+              >Смотреть проекты <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a
             ><a
               class="button"
-              href="https://t.me/mark_kikhtenko"
+              href="https://t.me/Kikhtenko_Mark"
               rel="noopener"
               target="_blank"
-              >Telegram ↗</a
+              ><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.8 3.4c-.5-.4-1.2-.3-2.2.1L2 10.4c-1.3.5-1.3 1.2-.2 1.5l4.6 1.4 10.8-6.8c.5-.3.9-.1.5.3L9 14.7l-.3 4.5c.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.9.5 1.6.3 1.8-.9L22 4.8c.1-.6.1-1-.2-1.4Z"/>
+              </svg>Telegram</a
             ><a
               class="button"
               href="https://github.com/markKikhtenko"
               rel="noopener"
               target="_blank"
-              >GitHub ↗</a
+              ><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.35-3.88-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.12-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.76.12 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.14c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/>
+              </svg>GitHub</a
             >
           </div>
         </div>
         <div
           aria-label="Избранный проект — архитектура корпоративной платформы «Сфера»"
           class="hero-art"
+          role="group"
         >
           <div class="art-light"></div>
           <div class="art-grid"></div>
@@ -302,37 +306,58 @@
               ></polyline>
             </g>
           </svg>
+          <div class="architecture" aria-hidden="true">
+            <img src="assets/architecture.svg" alt="" width="640" height="400" />
+          </div>
           <div class="art-caption">
             <div>
               <span class="art-kicker"><i></i> ИЗБРАННЫЙ КЕЙС</span>
               <h2>Корпоративная<br />архитектура.</h2>
               <p>Т1 / Иннотех · Платформа «Сфера»</p>
             </div>
-            <button
-                aria-label="Открыть избранный архитектурный проект"
-              class="art-link"
-                data-open="sfera"
-            >
-              ↗
+            <button class="art-link" aria-label="Открыть избранный архитектурный проект" data-open="sfera">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M5 19 19 5M6 5h13v13" />
+              </svg>
             </button>
           </div>
         </div>
       </section>
       <section aria-label="Ключевые показатели" class="metrics">
         <div class="metric">
-          <small>01 / EXPERIENCE</small><strong>10 лет</strong
+          <small>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2" />
+            </svg>
+            01 / EXPERIENCE
+          </small><strong>10 лет</strong
           ><span>Инженерия и корпоративное ИТ</span>
         </div>
         <div class="metric">
-          <small>02 / INDUSTRY</small><strong>~7 лет</strong
+          <small>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21V10l6 3V9l6 3 1-9h3l2 18ZM7 17h1m3 0h1m3 0h1" />
+            </svg>
+            02 / INDUSTRY
+          </small><strong>~7 лет</strong
           ><span>Промышленный интегратор</span>
         </div>
         <div class="metric">
-          <small>03 / DELIVERY</small><strong>8</strong
+          <small>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8" />
+            </svg>
+            03 / DELIVERY
+          </small><strong>8</strong
           ><span>Лабораторий в двух проектах</span>
         </div>
         <div class="metric">
-          <small>04 / ARCHITECTURE</small><strong>2</strong
+          <small>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5" />
+            </svg>
+            04 / ARCHITECTURE
+          </small><strong>2</strong
           ><span>Внедрения «Сферы»: архитектурная часть</span>
         </div>
       </section>
@@ -441,31 +466,46 @@
           </p>
         </div>
         <div class="timeline">
-          <article class="step">
-            <div class="eyebrow">12.2016 — 07.2018</div>
-            <h3>Росэнергоатом</h3>
-            <p>Инженер АСУ ТП · Калининская АЭС</p>
-          </article>
-          <article class="step">
-            <div class="eyebrow">08.2018 — 02.2023</div>
-            <h3>ИндаСофт</h3>
-            <p>Инженер-разработчик LIMS</p>
-          </article>
-          <article class="step">
-            <div class="eyebrow">03.2023 — 06.2025</div>
-            <h3>ИндаСофт</h3>
-            <p>Руководитель проектов / архитектор решений</p>
-          </article>
-          <article class="step">
-            <div class="eyebrow">07.2025 — 10.2025</div>
-            <h3>Netris</h3>
-            <p>Технический руководитель проектов</p>
-          </article>
-          <article class="step">
-            <div class="eyebrow">10.2025 — 12.2026</div>
-            <h3>Т1 / Иннотех</h3>
-            <p>Solution Architect · корпоративная платформа</p>
-          </article>
+          <a class="step" href="#group-energy">
+            <span class="station" aria-hidden="true"></span>
+            <div class="stage">
+              <div class="eyebrow">12.2016 — 07.2018</div>
+              <h3>Росэнергоатом</h3>
+              <p>Инженер АСУ ТП · Калининская АЭС</p>
+            </div>
+          </a>
+          <a class="step" href="#group-indusoft-eng">
+            <span class="station" aria-hidden="true"></span>
+            <div class="stage">
+              <div class="eyebrow">08.2018 — 02.2023</div>
+              <h3>ИндаСофт</h3>
+              <p>Инженер-разработчик LIMS</p>
+            </div>
+          </a>
+          <a class="step" href="#group-indusoft-pm">
+            <span class="station" aria-hidden="true"></span>
+            <div class="stage">
+              <div class="eyebrow">03.2023 — 06.2025</div>
+              <h3>ИндаСофт</h3>
+              <p>Руководитель проектов / архитектор решений</p>
+            </div>
+          </a>
+          <a class="step" href="#group-netris">
+            <span class="station" aria-hidden="true"></span>
+            <div class="stage">
+              <div class="eyebrow">07.2025 — 10.2025</div>
+              <h3>Netris</h3>
+              <p>Технический руководитель проектов</p>
+            </div>
+          </a>
+          <a class="step" href="#group-t1">
+            <span class="station" aria-hidden="true"></span>
+            <div class="stage">
+              <div class="eyebrow">10.2025 — 12.2026</div>
+              <h3>Т1 / Иннотех</h3>
+              <p>Solution Architect · корпоративная платформа</p>
+            </div>
+          </a>
         </div>
         <p class="notice">
           <strong>Образование:</strong> Ивановский государственный
@@ -566,16 +606,16 @@
           <div class="eyebrow">04 / Contact</div>
           <h2>Обсудим технические задачи</h2>
           <p>
-            Mark Kikhtenko · Architecture / Integration / Delivery · Иваново
+            Mark Kikhtenko · Architecture / Integration / Delivery
           </p>
           <p style="margin-top: 5px; font-size: 12px">
-            @mark_kikhtenko · mark1352@mail.ru
+            @Kikhtenko_Mark · mark1352@mail.ru
           </p>
         </div>
         <div class="actions">
           <a
             class="button primary"
-            href="https://t.me/mark_kikhtenko"
+            href="https://t.me/Kikhtenko_Mark"
             rel="noopener"
             target="_blank"
             >Написать в Telegram ↗</a
@@ -590,7 +630,7 @@
         </div>
       </section>
       <footer class="foot">
-        <span>© Mark Kikhtenko · Beyond CV / декабрь 2026 · v1.0.0</span
+        <span>© Mark Kikhtenko · Beyond CV / декабрь 2026 · v1.1.0</span
         ><span
           ><a
             href="https://www.sferaplatform.ru/product-list"
@@ -618,7 +658,8 @@
       <div class="dialogbody" id="dialogContent"></div>
     </dialog>
     <div class="toast" id="toast" role="status"></div>
-    <script src="assets/content.js?v=1.0.0" defer></script>
-    <script src="assets/app.js?v=1.0.0" defer></script>
+    <script src="assets/content.js?v=1.1.0" defer></script>
+    <script src="assets/effects.js?v=1.1.0" defer></script>
+    <script src="assets/app.js?v=1.1.0" defer></script>
   </body>
 </html>

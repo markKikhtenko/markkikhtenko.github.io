@@ -15,15 +15,13 @@
   <rect width="1200" height="630" fill="url(#grid)"/>
   <g fill="none" stroke="#4d5579" stroke-width="2">
     <path d="M884 315 1038 190M884 315 1048 439M884 315 722 205M884 315 724 445" stroke-dasharray="8 10"/>
-    <circle cx="884" cy="315" r="83" fill="#171c32" stroke="#879aff"/>
-    <circle cx="884" cy="315" r="67" stroke="#4d5579" stroke-dasharray="4 8"/>
     <circle cx="1038" cy="190" r="7" fill="#b0bdff"/>
     <circle cx="1048" cy="439" r="7" fill="#b0bdff"/>
     <circle cx="722" cy="205" r="7" fill="#b0bdff"/>
     <circle cx="724" cy="445" r="7" fill="#b0bdff"/>
   </g>
+  <g transform="translate(804 235) scale(2)"><rect width="80" height="80" rx="19" fill="#111522"/><g stroke="#A5B4FC" stroke-width="2.8" fill="none" stroke-linejoin="round"><path d="M40 14 63 27 63 53 40 66 17 53 17 27ZM17 27 40 40 63 27M40 40V66"/></g><circle cx="40" cy="40" r="4" fill="#E0E7FF"/></g>
   <g font-family="Arial, Helvetica, sans-serif">
-    <text x="884" y="332" fill="#b0bdff" font-size="50" font-weight="700" text-anchor="middle">MK</text>
     <text x="80" y="98" fill="#b0bdff" font-size="23" font-weight="700" letter-spacing="3">BEYOND CV</text>
     <text x="80" y="291" fill="#f1f3f5" font-size="72" font-weight="700" letter-spacing="-3">Mark Kikhtenko</text>
     <text x="80" y="354" fill="#a3aab7" font-size="31">More than a résumé.</text>

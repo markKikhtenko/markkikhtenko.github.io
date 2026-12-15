@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="glass" x2="0.85" y2="1">
+      <stop stop-color="#adcaff" stop-opacity=".85"/>
+      <stop offset=".26" stop-color="#668dff" stop-opacity=".54"/>
+      <stop offset=".52" stop-color="#3444a4" stop-opacity=".39"/>
+      <stop offset=".76" stop-color="#8267fd" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#eae1ff" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#92dbff"/>
+      <stop offset=".14" stop-color="#415ae4"/>
+      <stop offset=".47" stop-color="#8696ff"/>
+      <stop offset=".5" stop-color="#e8faff"/>
+      <stop offset=".53" stop-color="#7c83ff"/>
+      <stop offset=".7" stop-color="#4f41ce"/>
+      <stop offset=".96" stop-color="#a278ff"/>
+      <stop offset="1" stop-color="#ede1ff"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#defaff"/>
+      <stop offset=".24" stop-color="#81bcff"/>
+      <stop offset=".5" stop-color="#fff"/>
+      <stop offset=".78" stop-color="#b798ff"/>
+      <stop offset="1" stop-color="#f8eeff"/>
+    </linearGradient>
+    <radialGradient id="radiance">
+      <stop stop-color="#fff"/>
+      <stop offset=".09" stop-color="#c5e0ff" stop-opacity=".98"/>
+      <stop offset=".24" stop-color="#729bff" stop-opacity=".75"/>
+      <stop offset=".54" stop-color="#525cff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#604cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beam">
+      <stop stop-color="#d8efff" stop-opacity=".88"/>
+      <stop offset=".4" stop-color="#9dbeff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#658bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="56" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 0 56 28M0 28 56 0" stroke="#adcdff" stroke-width=".7" opacity=".55"/>
+      <circle r="1.3" cx="28" cy="14" fill="#d0dfff"/>
+    </pattern>
+    <g id="pin">
+      <circle r="22" fill="url(#radiance)"/>
+      <circle r="6" stroke="#96c7ff" stroke-opacity=".55"/>
+      <circle r="3" fill="#f3fbff"/>
+    </g>
+    <path id="face" d="M-145-5-10-73Q0-78 10-73L145-5Q155 0 145 5L10 73Q0 78-10 73L-145 5Q-155 0-145-5Z"/>
+    <g id="plate">
+      <path d="M-150 0v12q0 3 5 5l135 68q10 5 20 0l135-68q5-2 5-5V0L0 75Z" fill="url(#edge)" fill-opacity=".72" stroke="url(#rim)" stroke-opacity=".75"/>
+      <path d="M-150 7q0 3 5 5l135 68q10 5 20 0l135-68q5-2 5-5" stroke="url(#rim)" opacity=".45"/>
+      <use href="#face" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.8"/>
+      <use href="#face" fill="url(#grid)" opacity=".64"/>
+      <use href="#face" transform="scale(.9)" stroke="url(#rim)" opacity=".55"/>
+      <ellipse rx="130" ry="64" fill="url(#radiance)"/>
+      <path d="M-100-50 100 50M100-50-100 50" stroke="url(#rim)" stroke-width="1.4"/>
+      <path d="M-149 1-7 74Q0 77 7 74L149 1" stroke="#fff" opacity=".6"/>
+      <use href="#pin" x="-149"/>
+      <use href="#pin" x="149"/>
+      <use href="#pin" y="76"/>
+    </g>
+    <g id="routes" stroke="url(#rim)" stroke-width="1.2">
+      <path d="M0 0 202-101h70l78-39M-22 11l207-104v-39l62-31M54-8l145-73h63l91-46" opacity=".6"/>
+      <path d="M138-69l50 25v47l78 39h72M149 0l55 28v34l94 47M85 35l75 38v39l64 32h120" opacity=".8"/>
+      <path d="M140-48l34 17v43l81 41h93M40 43l96 48v35l80 40h120M151 114l107-54V6l80-40" opacity=".4" stroke-dasharray="3 5"/>
+      <g stroke="none">
+        <use href="#pin" x="202" y="-101"/>
+        <use href="#pin" x="266" y="42"/>
+        <use href="#pin" x="160" y="112"/>
+        <use href="#pin" x="185" y="-132" transform="scale(.8)"/>
+      </g>
+    </g>
+  </defs>
+  <g transform="translate(320 185)">
+    <ellipse rx="248" ry="180" fill="url(#radiance)" opacity=".8"/>
+    <g opacity=".34" stroke="#a2c4ff" stroke-dasharray="4 5">
+      <path d="M0-185V204M-150-150V130M150-150V130M-190-163v329M190-163v329"/>
+      <use href="#face" transform="translate(0 82) scale(1.35)"/>
+      <use href="#face" transform="translate(0 -82) scale(1.35)"/>
+    </g>
+    <use href="#routes"/>
+    <use href="#routes" transform="scale(-1 1) translate(0 -17)"/>
+    <use href="#plate" y="72"/>
+    <ellipse cy="63" rx="117" ry="64" fill="url(#radiance)"/>
+    <use href="#plate"/>
+    <ellipse cy="-6" rx="132" ry="64" fill="url(#radiance)"/>
+    <use href="#plate" y="-72"/>
+    <path d="M-149-72V72M149-72V72M0 4V148" stroke="url(#rim)" stroke-opacity=".7" stroke-dasharray="3 4"/>
+    <ellipse rx="26" ry="128" fill="url(#beam)"/>
+    <path d="M0-72V72" stroke="#effaff" stroke-width="2"/>
+    <use href="#pin" y="72"/>
+    <use href="#pin"/>
+    <g transform="translate(0 -72)">
+      <ellipse rx="88" ry="46" fill="url(#radiance)"/>
+      <ellipse rx="34" ry="17" stroke="white" opacity=".75"/>
+      <ellipse rx="23" ry="11" stroke="white"/>
+      <ellipse rx="14" ry="7" fill="white"/>
+      <ellipse rx="5" ry="88" fill="url(#beam)"/>
+    </g>
+  </g>
+</svg>
