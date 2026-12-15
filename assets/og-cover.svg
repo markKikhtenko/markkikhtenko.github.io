@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Mark Kikhtenko — Beyond CV</title>
+  <desc id="desc">More than a résumé. Professional technology portfolio.</desc>
+  <defs>
+    <radialGradient id="glow" cx="82%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#20264a"/>
+      <stop offset="0.52" stop-color="#121624"/>
+      <stop offset="1" stop-color="#090b12"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#ffffff" stroke-opacity=".035"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <g fill="none" stroke="#4d5579" stroke-width="2">
+    <path d="M884 315 1038 190M884 315 1048 439M884 315 722 205M884 315 724 445" stroke-dasharray="8 10"/>
+    <circle cx="884" cy="315" r="83" fill="#171c32" stroke="#879aff"/>
+    <circle cx="884" cy="315" r="67" stroke="#4d5579" stroke-dasharray="4 8"/>
+    <circle cx="1038" cy="190" r="7" fill="#b0bdff"/>
+    <circle cx="1048" cy="439" r="7" fill="#b0bdff"/>
+    <circle cx="722" cy="205" r="7" fill="#b0bdff"/>
+    <circle cx="724" cy="445" r="7" fill="#b0bdff"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="884" y="332" fill="#b0bdff" font-size="50" font-weight="700" text-anchor="middle">MK</text>
+    <text x="80" y="98" fill="#b0bdff" font-size="23" font-weight="700" letter-spacing="3">BEYOND CV</text>
+    <text x="80" y="291" fill="#f1f3f5" font-size="72" font-weight="700" letter-spacing="-3">Mark Kikhtenko</text>
+    <text x="80" y="354" fill="#a3aab7" font-size="31">More than a résumé.</text>
+    <text x="80" y="500" fill="#a3aab7" font-size="22">SOLUTION ARCHITECTURE  ·  SYSTEM INTEGRATION  ·  IT DELIVERY</text>
+    <text x="80" y="555" fill="#777e8d" font-size="18">markkikhtenko.github.io</text>
+  </g>
+  <rect x="80" y="122" width="74" height="4" rx="2" fill="#b0bdff"/>
+</svg>

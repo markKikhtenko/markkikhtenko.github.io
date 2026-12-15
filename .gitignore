@@ -1,0 +1,21 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Local dependencies and build output
+node_modules/
+dist/
+
+# Logs and environment files
+*.log
+.env
+.env.*
+!.env.example
+
+# Test artifacts
+playwright-report/
+test-results/
+.lighthouseci/
