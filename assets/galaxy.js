@@ -53,18 +53,34 @@
     c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
   }
 
-  let w, h, unit, pixelRatio;
+  const compactScreen = matchMedia("(max-width: 600px), (pointer: coarse) and (max-width: 900px)");
+  const viewport = window.visualViewport;
+  let w, h, unit, pixelRatio, compact, orbitTop;
   let pixelBudget = lite ? 850000 : 2000000;
   function resize() {
-    w = intro.clientWidth;
-    h = intro.clientHeight;
+    compact = compactScreen.matches;
+    // Safari's browser controls can change the visible height independently
+    // of the layout viewport. Match the canvas to the actually visible area.
+    if (compact && viewport && Math.abs(viewport.scale - 1) < .01 && viewport.height > 0) {
+      intro.style.height = Math.round(viewport.height) + "px";
+    } else {
+      intro.style.removeProperty("height");
+    }
+    const rect = intro.getBoundingClientRect();
+    w = Math.max(1, rect.width);
+    h = Math.max(1, rect.height);
     unit = Math.min(w, h);
+    orbitTop = Math.max(0, skip.getBoundingClientRect().bottom - rect.top) + 10;
     pixelRatio = Math.min(devicePixelRatio, lite ? 1 : 2, Math.sqrt(pixelBudget / (w * h)));
-    canvas.width = Math.round(w * pixelRatio);
-    canvas.height = Math.round(h * pixelRatio);
+    const width = Math.max(1, Math.round(w * pixelRatio));
+    const height = Math.max(1, Math.round(h * pixelRatio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
   }
   resize();
-  addEventListener("resize", resize, { signal });
+  addEventListener("resize", resize, { signal, passive: true });
+  viewport?.addEventListener("resize", resize, { signal, passive: true });
+  compactScreen.addEventListener("change", resize, { signal });
 
   function circle(c, x, y, r, color) {
     c.beginPath();
@@ -172,7 +188,8 @@
     if (!wave) return;
     const burst = ease((t - .103) / .115);
     ctx.save();
-    const radius = (unit * .24 + Math.hypot(w, h) * .68 * burst) * (1 + zoom);
+    const extent = compact ? Math.max(w, h) * .56 : Math.hypot(w, h) * .68;
+    const radius = (unit * .24 + extent * burst) * (1 + zoom);
     ctx.globalAlpha = ease((t - .103) / .055);
     ctx.rotate(t * 3.1);
     ctx.drawImage(vortex, -radius, -radius, 2 * radius, 2 * radius);
@@ -331,6 +348,22 @@
   const symbols = technologies.map(makeSymbol);
   symbols.push(cow);
 
+  // Keep the entire rotating sprite inside the mobile viewport, including
+  // its caption. Reserve the top control area before calculating the ellipse.
+  function compactOrbit(depth, angle, width, height, top) {
+    const safeTop = Math.min(top, height * .3);
+    const side = Math.min(width * .29, height * .23, 112) * (.16 + depth) * ease(depth / .35);
+    const padding = side * Math.SQRT1_2 + 10;
+    const rx = Math.max(0, width / 2 - padding);
+    const ry = Math.max(0, height / 2 - Math.max(padding, safeTop + side * Math.SQRT1_2));
+    const distance = depth ** 1.34;
+    return {
+      x: rx * distance * Math.cos(angle),
+      y: ry * distance * Math.sin(angle),
+      side,
+    };
+  }
+
   // Draw distant objects first. Closing the spiral also reduces their
   // projected size, leaving the foreground labels readable.
   function fly(t) {
@@ -342,9 +375,13 @@
       const depth = 1 - p;
       const a = lane * tau / 5 + row * .43 + .12 + p * 1.12 + p ** 3 * 2.1;
       const distance = .75 * depth ** 1.34;
-      const x = w * distance * Math.cos(a);
-      const y = h * distance * Math.sin(a);
-      const side = Math.min(w * .35, h * .32) * (.16 + depth) * ease(depth / .35);
+      const { x, y, side } = compact
+        ? compactOrbit(depth, a, w, h, orbitTop)
+        : {
+          x: w * distance * Math.cos(a),
+          y: h * distance * Math.sin(a),
+          side: Math.min(w * .35, h * .32) * (.16 + depth) * ease(depth / .35),
+        };
       const passenger = symbols[i] === cow;
       ctx.save();
       ctx.translate(x, y);
