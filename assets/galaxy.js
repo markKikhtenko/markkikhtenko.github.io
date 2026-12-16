@@ -5,13 +5,12 @@
   const canvas = intro.querySelector("canvas");
   const ctx = canvas.getContext("2d");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!ctx || motion.matches || location.hash || document.hidden || scrollY) return intro.remove();
+  if (!ctx || motion.matches || location.hash || scrollY) return intro.remove();
 
   const life = new AbortController();
   const { signal } = life;
   const duration = 6000;
-  const timeout = setTimeout(finish, duration + 800);
-  let frame;
+  let frame, timeout;
   function finish() {
     clearTimeout(timeout);
     cancelAnimationFrame(frame);
@@ -31,7 +30,6 @@
   document.addEventListener("focusin", (event) => {
     if (!intro.contains(event.target)) finish();
   }, { signal });
-  document.addEventListener("visibilitychange", finish, { signal });
   motion.addEventListener("change", finish, { signal });
 
   const tau = Math.PI * 2;
@@ -383,11 +381,12 @@
     ctx.restore();
   }
 
-  const start = performance.now();
+  let elapsed = 0;
+  let visibleSince;
   let samples = 0;
   let sampleStart;
   function paint(now) {
-    const t = clamp((now - start) / duration);
+    const t = clamp((elapsed + now - visibleSince) / duration);
     if (t >= 1 || !intro.isConnected) return finish();
     if (++samples === 2) sampleStart = now;
     if (samples === 8 && now - sampleStart > 200 && canvas.width * canvas.height > 750000) {
@@ -410,6 +409,21 @@
     intro.style.opacity = 1 - ease((t - .94) / .06);
     frame = requestAnimationFrame(paint);
   }
-  paint(start);
-  intro.classList.add("playing");
+  function visibility() {
+    if (document.hidden) {
+      if (visibleSince !== undefined) elapsed += performance.now() - visibleSince;
+      visibleSince = undefined;
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      intro.classList.remove("playing");
+    } else if (visibleSince === undefined) {
+      visibleSince = performance.now();
+      timeout = setTimeout(finish, duration - elapsed + 800);
+      intro.classList.add("playing");
+      frame = requestAnimationFrame(paint);
+    }
+  }
+  intro.classList.add("ready");
+  document.addEventListener("visibilitychange", visibility, { signal });
+  visibility();
 })();

@@ -43,13 +43,14 @@
     <link rel="canonical" href="https://markkikhtenko.github.io/" />
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="assets/favicon.svg?v=1.3.0" sizes="any" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon.svg?v=1.3.1" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="site.webmanifest" />
     <title>Mark Kikhtenko — Engineering Portfolio</title>
     <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/styles.css?v=1.3.0" />
+    <link rel="preload" href="assets/galaxy.js?v=1.3.1" as="script" />
+    <link rel="stylesheet" href="assets/styles.css?v=1.3.1" />
   </head>
   <body id="top">
     <div class="galaxy" hidden>
@@ -62,25 +63,31 @@
       </button>
     </div>
     <script>
-      // Cover the first paint only. A missing or slow animation must never block the page.
+      // A fresh navigation should play even if this tab opened the preview earlier.
       (() => {
-        if (location.hash || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const replay = new URLSearchParams(location.search).get("intro") === "1";
-        try {
-          if (!replay && sessionStorage.getItem("beyondCV.intro")) return;
-          sessionStorage.setItem("beyondCV.intro", "1");
-        } catch {
-          if (!replay) return;
-        }
+        const navigation = performance.getEntriesByType("navigation")[0];
+        if (!replay && ["reload", "back_forward"].includes(navigation?.type)) return;
         const intro = document.querySelector(".galaxy");
         intro.hidden = false;
         intro.onclick = () => intro.remove();
-        setTimeout(() => {
-          if (!intro.classList.contains("playing")) intro.remove();
-        }, 1500);
+        // Stop covering the page if the script stalls in a visible tab.
+        function watchLoad() {
+          if (!intro.isConnected || intro.classList.contains("ready")) return;
+          if (document.hidden) {
+            document.addEventListener("visibilitychange", watchLoad, { once: true });
+            return;
+          }
+          setTimeout(() => {
+            if (document.hidden) watchLoad();
+            else if (!intro.classList.contains("ready")) intro.remove();
+          }, 4000);
+        }
+        watchLoad();
       })();
     </script>
-    <script src="assets/galaxy.js?v=1.3.0" defer></script>
+    <script src="assets/galaxy.js?v=1.3.1" async onerror="document.querySelector('.galaxy')?.remove()"></script>
     <div class="ambient" aria-hidden="true"></div>
     <div class="scroll-meter" aria-hidden="true"></div>
     <header class="top">
@@ -90,7 +97,7 @@
           href="#top"
           aria-label="Beyond CV — к началу страницы"
         >
-          <img class="brand-symbol" src="assets/favicon.svg?v=1.3.0" alt="" width="42" height="42" />
+          <img class="brand-symbol" src="assets/favicon.svg?v=1.3.1" alt="" width="42" height="42" />
           <span>BEYOND CV</span>
         </a>
         <div class="navlinks">
@@ -657,7 +664,7 @@
         </div>
       </section>
       <footer class="foot">
-        <span>© Mark Kikhtenko · Beyond CV / декабрь 2026 · v1.3.0</span
+        <span>© Mark Kikhtenko · Beyond CV / декабрь 2026 · v1.3.1</span
         ><span
           ><a
             href="https://www.sferaplatform.ru/product-list"
@@ -685,8 +692,8 @@
       <div class="dialogbody" id="dialogContent"></div>
     </dialog>
     <div class="toast" id="toast" role="status"></div>
-    <script src="assets/content.js?v=1.3.0" defer></script>
-    <script src="assets/effects.js?v=1.3.0" defer></script>
-    <script src="assets/app.js?v=1.3.0" defer></script>
+    <script src="assets/content.js?v=1.3.1" defer></script>
+    <script src="assets/effects.js?v=1.3.1" defer></script>
+    <script src="assets/app.js?v=1.3.1" defer></script>
   </body>
 </html>
