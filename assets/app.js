@@ -1,3 +1,23 @@
+// Analytics is optional: blocked or unavailable tracking must not affect the site.
+const analyticsPending = [];
+function trackPortfolioEvent(path, title) {
+  if (location.hostname !== "markkikhtenko.github.io") return;
+  const event = { path, title, event: true };
+  if (typeof window.goatcounter?.count === "function") {
+    try { window.goatcounter.count(event); } catch {}
+  } else if (analyticsPending.length < 50) {
+    analyticsPending.push(event);
+  }
+}
+function flushPortfolioAnalytics() {
+  if (typeof window.goatcounter?.count !== "function") return;
+  for (const event of analyticsPending.splice(0)) {
+    try { window.goatcounter.count(event); } catch {}
+  }
+}
+document.getElementById("portfolio-analytics")?.addEventListener("load", flushPortfolioAnalytics);
+document.getElementById("portfolio-analytics")?.addEventListener("error", () => { analyticsPending.length = 0; });
+
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
   String(s ?? "").replace(
@@ -164,6 +184,7 @@ function openCase(id, fromHash = false) {
       [{ opacity: 0.15, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
       { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" },
     );
+  const isNewCase = !dialog.open || activeCase !== id;
   activeCase = id;
   $("#dialogLabel").textContent =
     `CASE ${c.num} / ${groups.find((g) => g.id === c.group).title}`;
@@ -181,6 +202,7 @@ function openCase(id, fromHash = false) {
   }
   dialog.scrollTop = 0;
   $("#closeDialog").focus();
+  if (isNewCase) trackPortfolioEvent("case-" + c.id, "CASE " + c.num + " · " + c.title);
   if (!fromHash) {
     try {
       history.replaceState(null, "", "#case-" + id);
@@ -278,6 +300,13 @@ function visitStage(link) {
 }
 
 document.addEventListener("click", (e) => {
+  const contact = e.target.closest("a[href]");
+  if (contact) {
+    const href = contact.getAttribute("href");
+    if (href === "https://t.me/Kikhtenko_Mark") trackPortfolioEvent("contact-telegram", "Contact · Telegram");
+    else if (href === "mailto:mark1352@mail.ru") trackPortfolioEvent("contact-email", "Contact · Email");
+    else if (href === "https://github.com/markKikhtenko") trackPortfolioEvent("contact-github", "Contact · GitHub");
+  }
   const stage = e.target.closest(".step");
   if (stage && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
     e.preventDefault();
