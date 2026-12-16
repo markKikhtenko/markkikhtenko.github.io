@@ -303,7 +303,8 @@ document.addEventListener("click", (e) => {
   const contact = e.target.closest("a[href]");
   if (contact) {
     const href = contact.getAttribute("href");
-    if (href === "https://t.me/Kikhtenko_Mark") trackPortfolioEvent("contact-telegram", "Contact · Telegram");
+    if (href === "downloads/Mark_Kikhtenko_CV.pdf") trackPortfolioEvent("resume-download", "Download · Recruiter CV PDF");
+    else if (href === "https://t.me/Kikhtenko_Mark") trackPortfolioEvent("contact-telegram", "Contact · Telegram");
     else if (href === "mailto:mark1352@mail.ru") trackPortfolioEvent("contact-email", "Contact · Email");
     else if (href === "https://github.com/markKikhtenko") trackPortfolioEvent("contact-github", "Contact · GitHub");
   }

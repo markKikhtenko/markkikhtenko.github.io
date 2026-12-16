@@ -32,6 +32,33 @@ jobs:
       - name: Validate and prepare deployment artifact
         run: npm run build
 
+      - name: Install PDF renderer
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Generate recruiter PDF
+        run: npm run pdf
+      - name: Validate PDF and render review images
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          pdf=dist/downloads/Mark_Kikhtenko_CV.pdf
+          test -s "$pdf"
+          pdfinfo "$pdf"
+          test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" = "6"
+          mkdir -p pdf-review
+          pdftotext -layout "$pdf" pdf-review/resume.txt
+          grep -q 'Kubernetes' pdf-review/resume.txt
+          grep -q 'Калининская АЭС' pdf-review/resume.txt
+          grep -q 'CASE 05.01' pdf-review/resume.txt
+          pdftoppm -r 120 -png "$pdf" pdf-review/page
+          cp "$pdf" pdf-review/
+      - name: Upload PDF review artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: recruiter-pdf-review
+          path: pdf-review
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 

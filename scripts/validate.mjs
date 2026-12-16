@@ -75,6 +75,8 @@ for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) {
 for (const [, attribute, target] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
   if (/^(?:https?:|mailto:|#|data:)/.test(target)) continue;
   const path = target.split(/[?#]/, 1)[0];
+  // The actual PDF is built and checked by the deployment workflow.
+  if (path === "downloads/Mark_Kikhtenko_CV.pdf") continue;
   const resolved = join(root, dirname("index.html"), path);
   if (!existsSync(resolved))
     errors.push(`Broken local ${attribute}: ${target}`);
@@ -87,6 +89,7 @@ for (const file of [
   "assets/galaxy.js",
   "assets/orientation.js",
   "scripts/build.mjs",
+  "scripts/resume.mjs",
   "scripts/serve.mjs",
   "scripts/validate.mjs",
 ]) {

@@ -104,17 +104,10 @@
           <a href="#projects">Проекты</a><a href="#career">Опыт</a
           ><a href="#skills">Компетенции</a><a href="#contact">Контакты</a>
         </div>
-        <button class="button" id="printBtn" type="button">
-          <svg
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            viewbox="0 0 24 24"
-          >
-            <path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"></path>
-            <path d="M16 11h2"></path></svg
-          >Печать / PDF
-        </button>
+        <a class="button" id="downloadResume" href="downloads/Mark_Kikhtenko_CV.pdf" download="Mark_Kikhtenko_CV.pdf" aria-label="Скачать резюме и кейсы в PDF">
+          <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+          Скачать PDF
+        </a>
       </nav>
     </header>
     <main class="shell">
@@ -623,6 +616,7 @@
           <div class="eyebrow">04 / Contact</div>
           <h2 id="contact-title">Let's connect</h2>
           <p>Открыт к профессиональному общению.</p>
+          <div class="resume-actions"><a href="downloads/Mark_Kikhtenko_CV.pdf" download="Mark_Kikhtenko_CV.pdf">Резюме и кейсы · PDF</a><button type="button" id="printBtn">Печать портфолио</button></div>
         </div>
         <div class="actions contact-links">
           <a class="button" href="https://t.me/Kikhtenko_Mark" rel="noopener" target="_blank">

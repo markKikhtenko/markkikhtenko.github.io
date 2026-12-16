@@ -3426,3 +3426,9 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .hero-art:hover .art-link svg, .art-link:focus-visible svg { transform: none; }
 }
+
+/* Recruiter-ready PDF and the original full portfolio print view. */
+.resume-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 12px; font-size: 12px; }
+.resume-actions a, .resume-actions button { color: #b7c3ff; font: inherit; background: none; border: 0; padding: 3px 0; cursor: pointer; }
+.resume-actions a:hover, .resume-actions button:hover { color: #eef0ff; text-decoration: underline; }
+@media print { .resume-actions, #downloadResume { display: none !important; } }
