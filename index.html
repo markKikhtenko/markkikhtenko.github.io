@@ -43,15 +43,45 @@
     <link rel="canonical" href="https://markkikhtenko.github.io/" />
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="assets/favicon.svg?v=1.1.0" sizes="any" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon.svg?v=1.2.0" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="site.webmanifest" />
     <title>Mark Kikhtenko — Engineering Portfolio</title>
     <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/styles.css?v=1.1.0" />
+    <link rel="stylesheet" href="assets/styles.css?v=1.2.0" />
   </head>
   <body id="top">
+    <div class="galaxy" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <div class="galaxy-title" aria-hidden="true">BEYOND CV<span></span></div>
+      <button type="button" aria-label="Пропустить заставку">
+        Пропустить
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="m3 3 5 5-5 5m6-10 5 5-5 5" />
+        </svg>
+      </button>
+    </div>
+    <script>
+      // Cover the first paint only. A missing or slow animation must never block the page.
+      (() => {
+        if (location.hash || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const replay = new URLSearchParams(location.search).get("intro") === "1";
+        try {
+          if (!replay && sessionStorage.getItem("beyondCV.intro")) return;
+          sessionStorage.setItem("beyondCV.intro", "1");
+        } catch {
+          if (!replay) return;
+        }
+        const intro = document.querySelector(".galaxy");
+        intro.hidden = false;
+        intro.onclick = () => intro.remove();
+        setTimeout(() => {
+          if (!intro.classList.contains("playing")) intro.remove();
+        }, 1500);
+      })();
+    </script>
+    <script src="assets/galaxy.js?v=1.2.0" defer></script>
     <div class="ambient" aria-hidden="true"></div>
     <div class="scroll-meter" aria-hidden="true"></div>
     <header class="top">
@@ -61,7 +91,7 @@
           href="#top"
           aria-label="Beyond CV — к началу страницы"
         >
-          <img class="brand-symbol" src="assets/favicon.svg?v=1.1.0" alt="" width="42" height="42" />
+          <img class="brand-symbol" src="assets/favicon.svg?v=1.2.0" alt="" width="42" height="42" />
           <span>BEYOND CV</span>
         </a>
         <div class="navlinks">
@@ -630,7 +660,7 @@
         </div>
       </section>
       <footer class="foot">
-        <span>© Mark Kikhtenko · Beyond CV / декабрь 2026 · v1.1.0</span
+        <span>© Mark Kikhtenko · Beyond CV / декабрь 2026 · v1.2.0</span
         ><span
           ><a
             href="https://www.sferaplatform.ru/product-list"
@@ -658,8 +688,8 @@
       <div class="dialogbody" id="dialogContent"></div>
     </dialog>
     <div class="toast" id="toast" role="status"></div>
-    <script src="assets/content.js?v=1.1.0" defer></script>
-    <script src="assets/effects.js?v=1.1.0" defer></script>
-    <script src="assets/app.js?v=1.1.0" defer></script>
+    <script src="assets/content.js?v=1.2.0" defer></script>
+    <script src="assets/effects.js?v=1.2.0" defer></script>
+    <script src="assets/app.js?v=1.2.0" defer></script>
   </body>
 </html>

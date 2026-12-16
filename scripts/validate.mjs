@@ -17,6 +17,7 @@ const required = [
   "assets/content.js",
   "assets/app.js",
   "assets/effects.js",
+  "assets/galaxy.js",
   "assets/architecture.svg",
   "assets/fonts/manrope-cyrillic-wght-normal.woff2",
   "assets/fonts/manrope-latin-wght-normal.woff2",
@@ -45,7 +46,7 @@ const requiredFragments = [
   'rel="canonical" href="https://markkikhtenko.github.io/"',
   'property="og:image"',
   'name="twitter:card" content="summary_large_image"',
-  ...["content", "effects", "app"].map((file) => `src="assets/${file}.js?v=${version}"`),
+  ...["content", "effects", "app", "galaxy"].map((file) => `src="assets/${file}.js?v=${version}"`),
   `href="assets/styles.css?v=${version}"`,
 ];
 for (const fragment of requiredFragments) {
@@ -81,6 +82,7 @@ for (const file of [
   "assets/content.js",
   "assets/app.js",
   "assets/effects.js",
+  "assets/galaxy.js",
   "scripts/build.mjs",
   "scripts/serve.mjs",
   "scripts/validate.mjs",
