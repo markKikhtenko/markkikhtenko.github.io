@@ -3,6 +3,7 @@
   if (!intro) return;
 
   const canvas = intro.querySelector("canvas");
+  const skip = intro.querySelector("button");
   const ctx = canvas.getContext("2d");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   if (!ctx || motion.matches || location.hash || scrollY) return intro.remove();
@@ -168,13 +169,11 @@
   const dust = Array.from({ length: lite ? 400 : 980 }, () => ({
     a: random() * tau, d: random(), s: random(),
   }));
-  function tunnel(t, closing, logoX, logoRadius) {
+  function tunnel(t, reveal, hole) {
     const burst = ease((t - .126) / .1);
-    if (!burst || closing === 1) return;
+    if (!burst) return;
     ctx.save();
-    ctx.translate(logoX * closing, 0);
-    const radius = (unit * .24 + Math.hypot(w, h) * .68 * burst) *
-      (1 - closing) + logoRadius * closing;
+    const radius = (unit * .24 + Math.hypot(w, h) * .68 * burst) * (1 + reveal);
     ctx.globalAlpha = ease((t - .126) / .04);
     ctx.rotate(t * 3.1);
     ctx.drawImage(vortex, -radius, -radius, 2 * radius, 2 * radius);
@@ -186,22 +185,21 @@
     const ring = unit * .25;
     for (const { a, d, s } of dust) {
       const f = (d + 2 - t * .84) % 1;
-      const r = ((1 - burst) * ring * (.93 + .14 * d) + burst * radius * f ** 2 * .7) * (1 - closing);
+      const r = (1 - burst) * ring * (.93 + .14 * d) + burst * radius * f ** 2 * .7;
       const angle = a + t * 2 + 3 / (.4 + f);
-      ctx.globalAlpha = (.22 + .7 * s) * (1 - closing);
+      ctx.globalAlpha = (.22 + .7 * s) * (1 - reveal);
       ctx.fillStyle = "#effbff";
       ctx.fillRect(r * Math.cos(angle), r * Math.sin(angle), 1 + s * 1.4, 1 + s * 1.4);
     }
     ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = burst * (1 - closing);
-    const hole = unit * .068 * ease((t - .2) / .05) * (1 - closing);
+    ctx.globalAlpha = burst;
     if (hole > 0) {
       const rim = ctx.createRadialGradient(0, 0, 0, 0, 0, hole * 1.65);
       rim.addColorStop(0, "#010216");
-      rim.addColorStop(.51, "#080c38");
+      rim.addColorStop(.51 - .25 * reveal, "#080c38");
       rim.addColorStop(.59, "#4475cb");
-      rim.addColorStop(.62, "#fff");
-      rim.addColorStop(.72, "#bee7ffcc");
+      rim.addColorStop(.62 + .08 * reveal, "#fff");
+      rim.addColorStop(.72 + .08 * reveal, "#bee7ffcc");
       rim.addColorStop(1, "#c8edff00");
       circle(ctx, 0, 0, hole * 1.65, rim);
     }
@@ -323,7 +321,7 @@
 
   // Draw distant objects first. Closing the spiral also reduces their
   // projected size, leaving the foreground labels readable.
-  function fly(t, centerX) {
+  function fly(t) {
     for (let i = 0; i < symbols.length; i++) {
       const row = Math.floor(i / 5);
       const lane = i % 5;
@@ -332,7 +330,7 @@
       const depth = 1 - p;
       const a = lane * tau / 5 + row * .43 + .12 + p * 1.12 + p ** 3 * 2.1;
       const distance = .75 * depth ** 1.34;
-      const x = centerX + w * distance * Math.cos(a);
+      const x = w * distance * Math.cos(a);
       const y = h * distance * Math.sin(a);
       const side = Math.min(w * .35, h * .32) * (.16 + depth) * ease(depth / .35);
       const passenger = symbols[i] === cow;
@@ -346,39 +344,21 @@
     }
   }
 
-  // Back away from the vortex until it becomes the O in BEYOND CV.
-  function wordmark(t, closing, x, r) {
+  // Fade through the centre of the vortex onto the live page underneath.
+  function revealPage(progress, edge) {
+    const mask = ctx.createRadialGradient(0, 0, edge * .3, 0, 0, edge * 1.25);
+    mask.addColorStop(0, "#000");
+    mask.addColorStop(1, "transparent");
     ctx.save();
-    ctx.translate(x, 0);
-    const zoom = 1 + (1 - closing) ** 2 * 13;
-    ctx.scale(zoom * r, zoom * r);
-    ctx.globalAlpha = ease((t - .744) / .064);
-    const metal = ctx.createLinearGradient(0, -1, 0, 1);
-    metal.addColorStop(0, "#a9f4ff");
-    metal.addColorStop(.33, "#4eb7ff");
-    metal.addColorStop(.69, "#3061dc");
-    metal.addColorStop(1, "#202b85");
-    ctx.fillStyle = metal;
-    ctx.font = "900 2.65px Arial, sans-serif";
-    ctx.textBaseline = "alphabetic";
-    ctx.shadowColor = "#6dbfff";
-    ctx.shadowBlur = r * .42;
-    ctx.textAlign = "right";
-    ctx.fillText("BEY", -1.03, .94);
-    ctx.textAlign = "left";
-    ctx.fillText("ND CV", 1.04, .94);
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = ease((closing - .35) / .65);
-    circle(ctx, 0, 0, 1, metal);
-    ctx.rotate(t * 3);
-    const arm = new Path2D("M0 0C-.08 -.62 .59 -.93 .78 -.48C.42 -.66 .13 -.25 .12 0Z");
-    ctx.fillStyle = "#ecfaff";
-    for (let i = 0; i < 6; i++) {
-      ctx.fill(arm);
-      ctx.rotate(tau / 6);
-    }
-    circle(ctx, 0, 0, .13, "#fff");
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = ease(progress * 3);
+    ctx.fillStyle = mask;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
     ctx.restore();
+    intro.classList.add("revealing");
+    skip.style.opacity = 1 - ease(progress / .18);
+    intro.style.opacity = 1 - ease((progress - .14) / .82);
+    if (progress > .65) intro.style.pointerEvents = "none";
   }
 
   let elapsed = 0;
@@ -393,20 +373,22 @@
       pixelBudget = 750000;
       resize();
     }
+    // Only soft clouds remain. Keep the mask inexpensive and the page at native resolution.
+    if (t >= .8 && pixelBudget > 450000) {
+      pixelBudget = 450000;
+      resize();
+    }
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     ctx.translate(w / 2, h / 2);
     sky(t);
     if (t < .19) pearl(t);
-    if (!vortex && samples > 1) vortex = makeVortex();
-    const closing = ease((t - .738) / .105);
-    const r = Math.min(w * .049, h * .12);
-    const x = -r * 1.72;
-    tunnel(t, closing, x, r);
-    if (closing > 0) wordmark(t, closing, x, r);
-    if (t < .83) fly(t, x * closing);
+    if (!vortex && (samples > 1 || t >= .126)) vortex = makeVortex();
+    const reveal = ease((t - .77) / .23);
+    const hole = unit * .068 * ease((t - .2) / .05) + Math.hypot(w, h) * reveal * .75;
+    tunnel(t, reveal, hole);
+    if (t < .83) fly(t);
     flare(Math.max(0, 1 - Math.abs(t - .162) / .052));
-    if (t > .86) flare(.32 * ease(1 - Math.abs(t - .91) / .052));
-    intro.style.opacity = 1 - ease((t - .94) / .06);
+    if (reveal > 0) revealPage(reveal, hole);
     frame = requestAnimationFrame(paint);
   }
   function visibility() {
