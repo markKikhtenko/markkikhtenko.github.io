@@ -2702,3 +2702,80 @@ dialog::backdrop {
     .process-index { left: 9px; top: 13px; }
   }
 }
+
+/* Organizational interaction: a central technical lead and two delivery teams. */
+@media screen {
+  .collaboration-schematic {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 18px;
+  }
+  .collaboration-schematic .collaboration-node {
+    display: grid;
+    place-items: center;
+    gap: 5px;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 10px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+    font-size: 13px;
+  }
+  .collaboration-schematic > .collaboration-node {
+    flex: none;
+    align-self: center;
+    width: min(100%, 360px);
+  }
+  .collaboration-node span,
+  .collaboration-vertical span,
+  .collaboration-relation {
+    color: #a3afd4;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  .collaboration-vertical {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 40px;
+    color: #a3afd4;
+  }
+  .collaboration-vertical svg { width: 16px; height: 32px; }
+  .collaboration-vertical span {
+    position: absolute;
+    left: calc(50% + 15px);
+  }
+  .collaboration-branches {
+    width: 100%;
+    height: 40px;
+    color: #a3afd4;
+  }
+  .collaboration-branches svg { display: block; width: 100%; height: 100%; }
+  .collaboration-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .collaboration-team {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .collaboration-team .node { flex: 1; }
+  @media (max-width: 760px) {
+    .collaboration-schematic { padding: 12px; }
+    .collaboration-teams { gap: 8px; }
+    .collaboration-schematic .collaboration-node { padding: 10px 6px; font-size: 12px; }
+    .collaboration-node span, .collaboration-relation { font-size: 10px; }
+  }
+}

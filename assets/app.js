@@ -9,6 +9,12 @@ const esc = (s) =>
   );
 const arrow =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M8 5h11v11"/></svg>';
+function renderCollaboration(model, heading) {
+  const node = ([title, ...descriptions], core = false) =>
+    `<div class="node collaboration-node${core ? " core" : ""}"><strong>${esc(title)}</strong>${descriptions.map((value) => `<span>${esc(value)}</span>`).join("")}</div>`;
+  const verticalArrow = '<svg aria-hidden="true" viewBox="0 0 16 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v26M4 7l4-4 4 4M4 25l4 4 4-4"/></svg>';
+  return `<div class="detail-section"><${heading}>Модель технического взаимодействия</${heading}><div class="schematic collaboration-schematic" role="group" aria-label="Взаимодействие заказчика, технического руководителя и команд">${node(model.customer)}<div class="collaboration-vertical">${verticalArrow}<span>${esc(model.customerLink)}</span></div>${node(model.lead, true)}<div class="collaboration-branches" aria-hidden="true"><svg viewBox="0 0 200 40" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M100 4V19H50V36M100 19H150V36M97.5 8L100 4l2.5 4M47.5 32L50 36l2.5-4M147.5 32L150 36l2.5-4"/></svg></div><div class="collaboration-teams">${model.teams.map(([title, description, relation]) => `<div class="collaboration-team"><span class="collaboration-relation">${esc(relation)}</span>${node([title, description])}</div>`).join("")}</div></div></div>`;
+}
 function detail(c, printing = false) {
   let html = "";
   const heading = printing ? "h4" : "h3";
@@ -19,6 +25,7 @@ function detail(c, printing = false) {
   html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Что конкретно делал</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if (c.process)
     html += `<div class="detail-section"><${heading}>Предпроектный цикл</${heading}><ol class="schematic process-schematic" aria-label="Этапы предпроектной проработки">${c.process.map(([title, description], i) => `<li class="process-step"><div class="node ${i === 2 ? "core" : ""}"><span class="process-index" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><strong>${esc(title)}</strong><span class="process-description">${esc(description)}</span></div>${i < c.process.length - 1 ? `<span class="process-arrow" aria-hidden="true"><svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v19m-4-4 4 4 4-4"/></svg></span>` : ""}</li>`).join("")}</ol></div>`;
+  if (c.collaboration) html += renderCollaboration(c.collaboration, heading);
   if (c.diagram)
     html += `<div class="detail-section"><${heading}>Концептуальная схема</${heading}><div class="schematic" role="group" aria-label="Упрощенная схема взаимодействия">${c.diagram.map(([v, t]) => (t === "link" ? `<div class="connector"><span class="connector-label">${esc(v)}</span><span class="connector-track" aria-hidden="true"></span></div>` : `<div class="node ${t === "core" ? "core" : ""}">${esc(v)}</div>`)).join("")}</div></div>`;
   if (c.extra)
