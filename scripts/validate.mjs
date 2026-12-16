@@ -26,6 +26,7 @@ const required = [
   ...Object.keys(icons),
   "assets/favicon.svg",
   "assets/og-cover.png",
+  "assets/beyond-cv-personal.avif",
   "robots.txt",
   "sitemap.xml",
   "site.webmanifest",
@@ -94,7 +95,7 @@ for (const file of [
 }
 
 const publicText = required
-  .filter((file) => existsSync(join(root, file)) && ![".png", ".ico", ".woff2"].includes(extname(file)))
+  .filter((file) => existsSync(join(root, file)) && ![".png", ".ico", ".woff2", ".avif"].includes(extname(file)))
   .map((file) => readFileSync(join(root, file), "utf8"))
   .join("\n");
 if (/[A-Z]:\\Users\\|\/Users\/[^/]+\//i.test(publicText)) {

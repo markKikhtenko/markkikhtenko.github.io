@@ -385,7 +385,7 @@ mountEffects();
       return;
     }
     reset();
-    if (!photoLoaded) photo.src = "assets/beyond-cv-personal.webp";
+    if (!photoLoaded) photo.src = "assets/beyond-cv-personal.avif";
     personal.showModal();
     personal.scrollTop = 0;
     document.documentElement.classList.add("dialog-open");

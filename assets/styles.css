@@ -3260,7 +3260,7 @@ dialog::backdrop {
 .personal-dialog-inner { position: relative; padding: 26px; }
 .personal-dialog .personal-close { position: absolute; top: 16px; right: 16px; z-index: 1; }
 .personal-kicker { color: #9ca5c3; font: 10px var(--mono); letter-spacing: .06em; padding-right: 45px; margin-bottom: 20px; }
-.personal-photo { display: block; width: 100%; height: auto; aspect-ratio: 2048 / 1365; object-fit: contain; border-radius: 12px; margin-bottom: 24px; }
+.personal-photo { display: block; width: 100%; height: auto; aspect-ratio: 600 / 400; object-fit: contain; border-radius: 12px; margin-bottom: 24px; }
 .personal-photo[hidden] { display: none; }
 .personal-dialog h2 { font-size: clamp(29px, 4vw, 38px); line-height: 1.15; margin: 0 0 18px; font-weight: 620; }
 .personal-dialog p { font-size: 15px; line-height: 1.65; color: #c4c9d8; margin: 0 0 12px; }
