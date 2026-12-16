@@ -3511,3 +3511,104 @@ dialog::backdrop {
   .case-full-summary { display: block; }
   .case-full-tags { display: flex; }
 }
+
+
+/* Editorial composition — a clearer distinction between the overview and the work. */
+@media screen {
+  .hero { align-items: center; gap: clamp(32px, 5vw, 72px); }
+  .hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .hero .actions > .button:not(.primary) {
+    background: transparent; border-color: transparent; box-shadow: none;
+    padding: 8px 0; color: #b7c1dc; font-size: 13px;
+  }
+  .hero .actions > .button:not(.primary):hover { color: #eef0ff; }
+  .hero .intro { max-width: 46ch; }
+  .metrics { padding-block: 20px; border-block: 1px solid #aebeff22; }
+  .metric strong { font-size: clamp(36px, 4vw, 54px); }
+  .metric span { max-width: 22ch; }
+  .award {
+    background: linear-gradient(110deg, #261e1859, #14182430) !important;
+    border-radius: 0; border: 0; border-block: 1px solid #bba07235;
+    box-shadow: none;
+  }
+  .award-side { border: 0; }
+  .sectionhead { padding-bottom: 12px; }
+  .group { padding-top: 24px; border-top: 1px solid #a7b4ff25; }
+  .group-header .period { letter-spacing: -.025em; }
+  .cards > .case {
+    background: linear-gradient(145deg, #171b2b, #121620);
+    border-color: #9eafff25; border-radius: 17px;
+  }
+  .cards > .case.architecture-case { background: linear-gradient(145deg, #1a2037, #131724); }
+  .cards > .case[data-id="balakovo"] {
+    background: linear-gradient(110deg, #282019, #171821 68%);
+    border-color: #eabe7240;
+  }
+  .case-preview-tags { margin-top: 12px; }
+  .case-type { color: #a4afcd; }
+  .case-top { justify-content: flex-start; }
+  .case-metric { color: #d6def9; font-weight: 600; }
+  .skills .skill {
+    background: transparent; box-shadow: none; border: 0;
+    border-top: 1px solid #a7b4ff30; border-radius: 0;
+    padding: 24px 12px 24px 0;
+  }
+  .skills .skill:hover { box-shadow: none; }
+  .skill h3 { margin-top: 10px; }
+}
+@media screen and (min-width: 1101px) {
+  .hero { min-height: min(590px, 65vh); grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); }
+  .hero-art { align-self: stretch; min-height: 430px; }
+  .group {
+    display: grid; grid-template-columns: minmax(0, .29fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px); align-items: start;
+    margin-bottom: 64px; padding-top: 32px;
+  }
+  .group-header {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 14px; margin: 0; min-width: 0;
+  }
+  .group-index { width: auto; height: auto; font-size: 11px; }
+  .group-header h3 { font-size: clamp(25px, 2.2vw, 32px); }
+  .group-header p { max-width: 23ch; font-size: 13px; }
+  .group-header .period {
+    margin: 0; padding: 0; white-space: normal; text-align: left;
+    max-width: none; font-size: 11px;
+  }
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cards > .case, .cards > .case.feature {
+    grid-column: auto; min-width: 0; min-height: 0;
+  }
+  .case-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(132px, 26%);
+    grid-template-areas: "meta result" "title result" "summary result" "tech result";
+    column-gap: clamp(16px, 2vw, 32px);
+    padding: clamp(24px, 2.3vw, 32px);
+  }
+  .case-top { grid-area: meta; margin: 0 0 10px; }
+  .case-inner > h3 { grid-area: title; font-size: clamp(22px, 2vw, 28px); margin: 0 0 10px; }
+  .case-preview-summary { grid-area: summary; }
+  .case-preview-tags { grid-area: tech; }
+  .case-bottom {
+    grid-area: result; flex-direction: column; align-items: flex-start;
+    justify-content: center; gap: 17px; margin: 0;
+    padding: 4px 0 4px clamp(14px, 1.8vw, 24px);
+    border-left: 1px solid #aab8ff22;
+  }
+  .case-bottom .case-metric { font-size: 13px; line-height: 1.6; }
+  .case-bottom .open-case { margin: 0; }
+  .skills { column-gap: clamp(36px, 6vw, 80px); row-gap: 22px; }
+  .skill p { max-width: 55ch; }
+}
+@media screen and (max-width: 1100px) {
+  .group-header { align-items: flex-start; }
+  .hero .actions > .primary { flex: 0 0 auto; }
+}
+@media screen and (max-width: 860px) {
+  .hero { align-items: stretch; }
+  .hero .actions { gap: 10px 18px; }
+  .group { padding-top: 20px; }
+  .metrics { padding-block: 0; }
+  .award-side { padding: 0; }
+  .skills .skill { padding: 22px 4px; }
+}

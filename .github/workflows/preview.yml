@@ -13,7 +13,22 @@ jobs:
         with:
           node-version: 24
       - run: npm run build
+      - name: Identify local preview
+        run: |
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; const p="dist/index.html"; writeFileSync(p,readFileSync(p,"utf8").replace("</title>"," · Preview B</title>"));'
       - uses: actions/upload-artifact@v6
         with:
-          name: beyond-cv-preview
+          name: beyond-cv-preview-b
           path: dist
+      - name: Install browser for preview checks
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check layout and capture screenshots
+        run: node scripts/preview-check.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: beyond-cv-preview-b-screenshots
+          path: preview-screenshots
+          if-no-files-found: ignore
