@@ -3294,16 +3294,19 @@ dialog::backdrop {
   border: 1px solid #34394b;
   border-radius: 20px;
   overflow: auto;
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
   overscroll-behavior: contain;
   box-shadow: 0 24px 80px #0008;
 }
+#personalDialog::-webkit-scrollbar { display: none; width: 0; height: 0; }
 #personalDialog::backdrop { background: rgba(5, 6, 12, .78); backdrop-filter: blur(7px); }
 #personalDialog[open] { animation: personal-reveal .32s ease-out both; }
 @keyframes personal-reveal { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 .personal-dialog-inner {
   position: relative;
   display: block;
-  padding: 54px 32px 32px;
+  padding: 44px 32px 32px;
 }
 .personal-dialog .personal-close { position: absolute; top: 12px; right: 14px; z-index: 1; }
 .personal-photo-frame {
@@ -3311,7 +3314,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   width: 100%;
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   overflow: visible;
 }
 .personal-photo-frame:has(.personal-photo[hidden]) { display: none; }
@@ -3331,13 +3334,11 @@ dialog::backdrop {
   clip-path: none;
 }
 #personalDialog .personal-photo[hidden] { display: none; }
-.personal-story { max-width: 66ch; margin: 0 auto; padding: 0; min-width: 0; }
+.personal-story { max-width: 70ch; margin: 0 auto; padding: 0; min-width: 0; }
 .personal-dialog h2 { font-size: clamp(28px, 3.5vw, 36px); line-height: 1.2; margin: 0 0 14px; font-weight: 650; letter-spacing: -.025em; }
-.personal-dialog p { font-size: 17px; line-height: 1.72; color: #d3d7e3; margin: 0 0 18px; }
+.personal-dialog p { font-size: 17px; line-height: 1.65; color: #d3d7e3; margin: 0 0 16px; }
 .personal-dialog p strong { color: #eef0fc; font-weight: 650; }
-.personal-dialog .personal-signoff { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid #303444; }
-.personal-dialog .personal-signoff > strong { display: block; font-size: 23px; color: #c4ccff; line-height: 1.25; font-weight: 650; margin-bottom: 10px; }
-.personal-dialog .personal-signoff p { color: #b7c0d8; margin: 0; }
+.personal-dialog .personal-signoff { margin: 20px 0 0; color: #d3d7e3; }
 @media screen and (max-width: 600px) {
   #personalDialog.personal-dialog { width: calc(100% - 24px); max-height: calc(100dvh - 24px); border-radius: 16px; }
   .personal-dialog-inner { padding: 52px 20px 26px; }
