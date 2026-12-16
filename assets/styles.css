@@ -2779,3 +2779,74 @@ dialog::backdrop {
     .collaboration-node span, .collaboration-relation { font-size: 10px; }
   }
 }
+
+/* Recovery diagrams: AS-IS, parallel workstreams, TO-BE. */
+.recovery-schematic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 18px;
+}
+.recovery-schematic .recovery-node {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding: 13px 10px;
+  font-size: 13px;
+}
+.recovery-schematic > .recovery-node {
+  flex: none;
+  align-self: center;
+  width: min(100%, 380px);
+}
+.recovery-node span {
+  color: #a3afd4;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.recovery-streams {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.recovery-connector, .recovery-branch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: #a3afd4;
+}
+.recovery-connector { height: 32px; }
+.recovery-connector svg { display: block; width: 16px; height: 28px; }
+.recovery-branch { height: 40px; }
+.recovery-branch svg { display: block; width: 100%; height: 100%; }
+@media screen {
+  .recovery-schematic .recovery-before {
+    background: rgba(153, 101, 117, .12);
+    border-color: #996575;
+  }
+  .recovery-schematic .recovery-before span { color: #c6a2af; }
+  .recovery-schematic .recovery-after {
+    background: rgba(81, 158, 132, .12);
+    border-color: #519e84;
+  }
+  .recovery-schematic .recovery-after span { color: #9fc9b7; }
+  @media (max-width: 760px) {
+    .recovery-schematic { padding: 12px; }
+    .recovery-streams { gap: 8px; }
+    .recovery-schematic .recovery-node { padding: 10px 6px; font-size: 12px; }
+    .recovery-node span { font-size: 10px; }
+  }
+}
+@media print {
+  .recovery-schematic { break-inside: avoid; }
+  .recovery-schematic .recovery-node { color: #222; background: #fff; border: 1px solid #999; }
+  .recovery-schematic .recovery-node span, .recovery-connector, .recovery-branch { color: #555; }
+}
