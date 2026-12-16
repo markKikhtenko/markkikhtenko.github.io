@@ -38,6 +38,8 @@ const groups = [
 const cases = [
   {
     id: "sfera",
+    cardSummary: "Два внедрения «Сферы»: Kubernetes, интеграции и согласование архитектуры.",
+    cardTags: ["Kubernetes","Integration","HLD"],
     group: "t1",
     num: "01.01",
     title: "Архитектура внедрения корпоративной DevOps-платформы",
@@ -81,6 +83,8 @@ const cases = [
   },
   {
     id: "holding",
+    cardSummary: "Компоненты, интеграции, инфраструктура и безопасность корпоративных АИС.",
+    cardTags: ["HLD","IAM","RBAC"],
     group: "t1",
     num: "01.02",
     title: "Архитектура корпоративных информационных систем",
@@ -119,6 +123,8 @@ const cases = [
   },
   {
     id: "tfs",
+    cardSummary: "Интеграция «Сферы» с действующими инструментами разработки заказчика.",
+    cardTags: ["API","Data Exchange","DevOps"],
     group: "t1",
     num: "01.03",
     title: "Архитектура интеграции корпоративных DevOps-систем",
@@ -156,6 +162,8 @@ const cases = [
   },
   {
     id: "presale",
+    cardSummary: "Анализ требований, оценка ресурсов и концепция технического решения.",
+    cardTags: ["Presale","Sizing","FR / NFR"],
     group: "t1",
     num: "01.04",
     title: "Предпроектная архитектура и технический пресейл",
@@ -194,6 +202,8 @@ const cases = [
   },
   {
     id: "netris-delivery",
+    cardSummary: "Внедрение видеонаблюдения и видеоаналитики, координация заказчиков и разработки.",
+    cardTags: ["Technical Leadership","System Integration","Video Analytics"],
     group: "netris",
     num: "02.01",
     title: "Техническое руководство внедрением систем цифровой безопасности",
@@ -236,6 +246,8 @@ const cases = [
   },
   {
     id: "netris-recovery",
+    cardSummary: "Восстановление управления проектом и сопровождение миграции серверов.",
+    cardTags: ["Project Recovery","OS Migration","Infrastructure Architecture"],
     group: "netris",
     num: "02.02",
     title: "Стабилизация проекта импортозамещения серверной инфраструктуры",
@@ -277,6 +289,8 @@ const cases = [
   },
   {
     id: "balakovo",
+    cardSummary: "Внедрение I-LDS с нуля, интеграция аналитического оборудования и роботов.",
+    cardTags: ["LIMS","Laboratory Robotics","REST API"],
     group: "indusoft-pm",
     num: "03.01",
     title: "Цифровизация лабораторного контроля качества · МЗ Балаково",
@@ -343,6 +357,8 @@ const cases = [
   },
   {
     id: "lab-integration",
+    cardSummary: "Двусторонний обмен заданиями и результатами испытаний между LIMS и MES.",
+    cardTags: ["LIMS","MES","Apache Kafka"],
     group: "indusoft-pm",
     num: "03.02",
     title: "Интеграция лабораторного и производственного контуров металлургического предприятия",
@@ -401,6 +417,8 @@ const cases = [
   },
   {
     id: "management",
+    cardSummary: "Управление параллельными проектами от формирования команды до приёмки.",
+    cardTags: ["Project Management","Team Management","Technical Delivery"],
     group: "indusoft-pm",
     num: "03.03",
     title: "Управление портфелем проектов промышленной цифровизации",
@@ -462,6 +480,8 @@ const cases = [
   },
   {
     id: "project-recovery",
+    cardSummary: "Управление проблемным проектом I-LDS, разработка и поэтапная сдача.",
+    cardTags: ["LIMS","Custom Development","Project Recovery"],
     group: "indusoft-eng",
     num: "04.01",
     title: "Стабилизация и завершение проекта заказной разработки промышленного ПО",
@@ -503,6 +523,8 @@ const cases = [
   },
   {
     id: "lims-engineering",
+    cardSummary: "Разработка и внедрение I-LDS в промышленности и лабораторных исследованиях.",
+    cardTags: ["C#",".NET","MS SQL Server"],
     group: "indusoft-eng",
     num: "04.02",
     title: "Разработка и внедрение промышленных информационных систем",
@@ -566,6 +588,8 @@ const cases = [
   },
   {
     id: "npp",
+    cardSummary: "Сменная эксплуатация систем тепловой автоматики и измерений АЭС.",
+    cardTags: ["ИАСУТП","КИПиА","Shift Operations"],
     group: "energy",
     num: "05.01",
     title: "Оперативная эксплуатация систем промышленной автоматизации · Калининская АЭС",
