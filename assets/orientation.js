@@ -3,15 +3,29 @@
 (() => {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const selector = ".metric, .case, .skill, .stage, .hero-art";
-  const orientation = () => innerWidth > innerHeight ? "landscape" : "portrait";
+  // screen is the display containing the window, not the browser viewport.
+  // Read its dimensions even when dragging a restored window fires no resize.
+  function displayKey() {
+    const s = window.screen;
+    return [s.width, s.height, s.availWidth, s.availHeight,
+      s.availLeft ?? "", s.availTop ?? "", s.orientation?.type ?? "",
+      s.orientation?.angle ?? "", devicePixelRatio].join(":");
+  }
+  function layoutKey() {
+    return [innerWidth > innerHeight ? "landscape" : "portrait",
+      innerWidth > 1100, innerWidth > 960, innerWidth > 860, innerWidth > 680,
+      displayKey()].join("|");
+  }
   const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-  let mode = orientation();
+  let mode = layoutKey();
   let snapshot = new Map();
   let frame = 0;
   let active = [];
   let cow = null;
   let generation = 0;
   let pending = null;
+  let settleTimer = 0;
+  let pollTimer = 0;
   let size = { w: innerWidth, h: innerHeight };
 
   function readTiles() {
@@ -43,6 +57,9 @@
       r.y < innerHeight - 22 && r.y + r.h > 72;
   }
   function offset(old, r, i) {
+    if (old && Math.abs(old.x - r.x) + Math.abs(old.y - r.y) + Math.abs(old.w - r.w) + Math.abs(old.h - r.h) < 4) {
+      return { x: i % 2 ? 26 : -26, y: 14, sx: .96, sy: .96 };
+    }
     return old ? {
       x: clamp(old.x - r.x, -innerWidth * .42, innerWidth * .42),
       y: clamp(old.y - r.y, -innerHeight * .42, innerHeight * .42),
@@ -63,7 +80,14 @@
     const after = readTiles();
     snapshot = after;
     if (!allowed()) return;
-    let tiles = [...after].filter(([el, r]) => visible(r) && !el.classList.contains("waiting"));
+    let tiles = [...after].filter(([, r]) => visible(r));
+    // The responsive layout can bring previously offscreen cards into view.
+    for (const [el] of tiles) {
+      if (el.classList.contains("waiting")) {
+        el.classList.remove("waiting");
+        el.classList.add("entered");
+      }
+    }
     const grid = tiles.filter(([el]) => !el.matches(".hero-art"));
     if (grid.length >= 2) tiles = grid;
     if (!tiles.length) return;
@@ -134,54 +158,100 @@
     };
   }
 
-  function schedule() {
+  function scheduleRemember() {
     if (frame) cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       frame = 0;
-      if (pending) {
-        const before = pending;
-        pending = null;
-        rebuild(before);
-      } else remember();
+      remember();
     });
   }
-  function onResize() {
-    const next = orientation();
+  function settle() {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      settleTimer = 0;
+      if (!pending) return;
+      const before = pending;
+      pending = null;
+      // Wait until OS snapping, resize and layout have settled.
+      requestAnimationFrame(() => {
+        if (!pending && allowed()) rebuild(before);
+      });
+    }, 320);
+  }
+  function detect() {
+    const next = layoutKey();
     const substantial = Math.abs(innerWidth - size.w) > 24 || Math.abs(innerHeight - size.h) > 24;
     size = { w: innerWidth, h: innerHeight };
     if (next !== mode) {
       mode = next;
+      if (!pending) pending = snapshot;
       cancel();
-      pending = snapshot;
-    } else if (active.length && substantial) {
-      cancel();
+      settle();
+      return true;
     }
-    schedule();
+    if (pending) {
+      if (substantial) settle();
+      return true;
+    }
+    if (active.length && substantial) {
+      // A late resize must not just kill the cow animation.
+      pending = snapshot;
+      cancel();
+      settle();
+      return true;
+    }
+    return false;
+  }
+  function onResize() {
+    if (!detect()) scheduleRemember();
   }
   function onScroll() {
-    if (active.length) cancel();
-    if (orientation() !== mode) return;
-    if (!pending) schedule();
+    if (!detect() && !active.length) scheduleRemember();
+  }
+  function interrupt() {
+    if (active.length) {
+      cancel();
+      scheduleRemember();
+    }
+  }
+  function stopPolling() {
+    clearInterval(pollTimer);
+    pollTimer = 0;
+  }
+  function startPolling() {
+    if (!pollTimer && !document.hidden && !motion.matches) {
+      pollTimer = setInterval(() => {
+        if (!document.hidden) detect();
+      }, 250);
+    }
   }
   function reset() {
     cancel();
     pending = null;
+    clearTimeout(settleTimer);
+    settleTimer = 0;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
-    mode = orientation();
+    mode = layoutKey();
     size = { w: innerWidth, h: innerHeight };
     remember();
+    stopPolling();
+    startPolling();
   }
 
   remember();
+  startPolling();
   addEventListener("resize", onResize, { passive: true });
   addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("pagehide", reset);
+  addEventListener("wheel", interrupt, { passive: true });
+  addEventListener("touchstart", interrupt, { passive: true });
+  window.screen.orientation?.addEventListener("change", onResize);
+  addEventListener("pagehide", () => { reset(); stopPolling(); });
   addEventListener("pageshow", reset);
-  addEventListener("beforeprint", reset);
+  addEventListener("beforeprint", () => { reset(); stopPolling(); });
+  addEventListener("afterprint", reset);
   document.addEventListener("visibilitychange", reset);
   motion.addEventListener("change", reset);
-  // Refresh after font loading or a project filter changes the visible grid.
   document.fonts?.ready.then(remember);
   document.addEventListener("click", event => {
     if (event.target.closest("[data-filter]")) setTimeout(remember, 520);
