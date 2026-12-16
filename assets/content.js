@@ -574,8 +574,8 @@ const cases = [
     cat: ["engineering"],
     summary:
       "Оперативная эксплуатация систем тепловой автоматики и измерений атомной электростанции в составе сменного персонала ЦТАИ.",
-    tags: ["ИАСУТП", "ЦТАИ", "КИПиА", "Industrial Automation", "Shift Operations", "Diagnostics", "Operational Engineering", "Nuclear Energy"],
-    metric: "ИАСУТП · Сменный оперативный персонал",
+    tags: ["АСУ ТП", "ЦТАИ", "КИПиА", "Industrial Automation", "Shift Operations", "Diagnostics", "Operational Engineering", "Nuclear Energy"],
+    metric: "АСУ ТП · Сменный оперативный персонал",
     metrics: [
       ["ЦТАИ", "Цех тепловой автоматики и измерений"],
       ["Shift Operations", "Сменный оперативный персонал"],
