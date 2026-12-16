@@ -50,6 +50,21 @@ function renderPortfolioManagement(model, heading) {
   const tiles = (values) => `<div class="portfolio-tiles">${values.map((value) => `<span>${esc(value)}</span>`).join("")}</div>`;
   return `<div class="detail-section"><${heading}>Модель управления проектами</${heading}><div class="schematic portfolio-schematic" role="group" aria-label="Заказчики, руководитель проектов, команды и до четырёх параллельных проектов">${node(model.customer)}${connector(true)}<div class="node portfolio-node core"><strong>${esc(model.lead)}</strong>${tiles(model.responsibilities)}</div>${connector()}<div class="node portfolio-node"><strong>${esc(model.team)}</strong>${tiles(model.roles)}</div><div class="portfolio-branch" aria-hidden="true"><svg viewBox="0 0 400 40" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M200 3V20H50V37M150 20V37M200 20H350V37M250 20V37"/></svg></div><div class="portfolio-projects">${model.projects.map((project, i) => node(project, i < 2 ? "portfolio-implementation" : "")).join("")}</div><div class="portfolio-scope">${esc(model.scope)}</div></div></div>`;
 }
+function renderEngineeringAreas(model, heading) {
+  const node = ([title, description], modifier = "") =>
+    `<div class="node engineering-node ${modifier}"><strong>${esc(title)}</strong><span>${esc(description)}</span></div>`;
+  const connector = '<div class="engineering-connector" aria-hidden="true"><svg viewBox="0 0 16 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v22M4 7l4-4 4 4M4 21l4 4 4-4"/></svg></div>';
+  return `<div class="detail-section"><${heading}>Функциональные области разработки</${heading}><div class="schematic engineering-schematic" role="group" aria-label="Пользователи LIMS, прикладная функциональность I-LDS на C# и .NET, Microsoft SQL Server">${node(model.users)}${connector}<div class="node engineering-node core"><strong>${esc(model.application[0])}</strong><span>${esc(model.application[1])}</span><div class="engineering-modules">${model.modules.map((module) => node(module, "engineering-module")).join("")}</div></div>${connector}${node(model.database)}</div></div>`;
+}
+function renderIndustries(industries, heading) {
+  const icons = {
+    factory: '<path d="M3 21V10l7-4v5l7-4v5h4v9H3ZM7 17h1m4 0h1m4 0h1M17 7V3h3v9"/>',
+    flame: '<path d="M12 3c1 5 5 6 5 10 1-1 2-2 2-4 2 3 3 5 2 8a9 9 0 0 1-18-1c0-4 3-7 6-10 0 3 1 4 2 4 2-2 2-5 1-7Z"/>',
+    bolt: '<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',
+    flask: '<path d="M9 3h6m-5 0v7L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2l-6-9V3M7 15h10"/>',
+  };
+  return `<div class="detail-section"><${heading}>Отраслевой опыт</${heading}><div class="engineering-industries">${industries.map(([icon, name]) => `<div class="engineering-industry"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${icons[icon] || ""}</svg><strong>${esc(name)}</strong></div>`).join("")}</div></div>`;
+}
 function detail(c, printing = false) {
   let html = "";
   const heading = printing ? "h4" : "h3";
@@ -60,6 +75,7 @@ function detail(c, printing = false) {
   html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Что конкретно делал</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if (c.exchange) html += renderExchange(c.exchange, heading);
   if (c.portfolioManagement) html += renderPortfolioManagement(c.portfolioManagement, heading);
+  if (c.engineeringAreas) html += renderEngineeringAreas(c.engineeringAreas, heading);
   if (c.process)
     html += `<div class="detail-section"><${heading}>${esc(c.processTitle || "Предпроектный цикл")}</${heading}><ol class="schematic process-schematic" aria-label="${esc(c.processTitle || "Этапы предпроектной проработки")}">${c.process.map(([title, description], i) => `<li class="process-step"><div class="node ${i === 2 ? "core" : ""}"><span class="process-index" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><strong>${esc(title)}</strong><span class="process-description">${esc(description)}</span></div>${i < c.process.length - 1 ? `<span class="process-arrow" aria-hidden="true"><svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v19m-4-4 4 4 4-4"/></svg></span>` : ""}</li>`).join("")}</ol></div>`;
   if (c.collaboration) html += renderCollaboration(c.collaboration, heading);
@@ -67,6 +83,7 @@ function detail(c, printing = false) {
   if (c.layeredArchitecture) html += renderLayeredArchitecture(c.layeredArchitecture, heading);
   if (c.diagram)
     html += `<div class="detail-section"><${heading}>Концептуальная схема</${heading}><div class="schematic" role="group" aria-label="Упрощенная схема взаимодействия">${c.diagram.map(([v, t]) => (t === "link" ? `<div class="connector"><span class="connector-label">${esc(v)}</span><span class="connector-track" aria-hidden="true"></span></div>` : `<div class="node ${t === "core" ? "core" : ""}">${esc(v)}</div>`)).join("")}</div></div>`;
+  if (c.industries) html += renderIndustries(c.industries, heading);
   if (c.extra)
     html += `<div class="detail-section"><${heading}>Охват</${heading}><p>${esc(c.extra)}</p></div>`;
   html += `<div class="detail-section outcome"><${heading}>Результат</${heading}><p>${esc(c.result)}</p></div>`;

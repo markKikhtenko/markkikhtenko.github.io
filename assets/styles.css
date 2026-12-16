@@ -3064,3 +3064,50 @@ dialog::backdrop {
   .portfolio-schematic .portfolio-node { color: #222; background: white; border: 1px solid #999; }
   .portfolio-node > span, .portfolio-tiles span, .portfolio-connector, .portfolio-branch, .portfolio-scope { color: #555; }
 }
+
+/* Industrial software engineering: functional areas and industry experience. */
+.engineering-schematic {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 18px;
+}
+.engineering-schematic .engineering-node {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 5px;
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.engineering-schematic > .engineering-node { flex: none; width: 100%; }
+.engineering-node > span { color: #a3afd4; font-weight: 400; font-size: 11px; }
+.engineering-modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 6px; }
+.engineering-schematic .engineering-module { padding: 10px 6px; font-size: 12px; }
+.engineering-connector { height: 28px; display: flex; justify-content: center; color: #a3afd4; }
+.engineering-connector svg { width: 16px; height: 28px; }
+.engineering-industries { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.engineering-industry { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid rgba(139,155,223,.36); border-radius: 8px; font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
+.engineering-industry svg { width: 26px; height: 26px; flex: none; color: #a3afd4; }
+@media screen {
+  .engineering-schematic .engineering-module { background: rgba(25,33,57,.7); }
+  @media (max-width: 760px) {
+    .engineering-schematic { padding: 10px; }
+    .engineering-schematic .engineering-node { padding: 10px 6px; font-size: 12px; }
+    .engineering-schematic .engineering-module { padding: 8px 4px; font-size: 11px; }
+    .engineering-node > span { font-size: 10px; }
+    .engineering-industry { padding: 10px; font-size: 12px; }
+  }
+}
+@media print {
+  .engineering-schematic, .engineering-industries { break-inside: avoid; }
+  .engineering-schematic .engineering-node { color: #222; background: white; border: 1px solid #999; }
+  .engineering-node > span, .engineering-connector, .engineering-industry svg { color: #555; }
+  .engineering-industry { color: #222; border-color: #999; }
+}
