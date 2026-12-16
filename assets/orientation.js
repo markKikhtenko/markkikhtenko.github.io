@@ -29,9 +29,13 @@
   // reassemblies between cow appearances, averaging one cow per five.
   const nextCowGap = () => 4 + Math.floor(Math.random() * 3);
   let transitionsUntilCow = nextCowGap();
+  let lastCowStart = -Infinity;
   function chooseCow() {
-    if (--transitionsUntilCow > 0) return false;
+    transitionsUntilCow = Math.max(0, transitionsUntilCow - 1);
+    // Rapid resize bursts must never cause successive cow appearances.
+    if (transitionsUntilCow > 0 || performance.now() - lastCowStart < 10000) return false;
     transitionsUntilCow = nextCowGap();
+    lastCowStart = performance.now();
     return true;
   }
   let settleTimer = 0;
@@ -107,10 +111,12 @@
     tiles.sort((a, b) => a[1].y - b[1].y || a[1].x - b[1].x);
     tiles = tiles.slice(0, 8);
 
-    // Decide only once per settled reassembly. Late resize events reuse it.
+    // Consume the cow decision once. Any interrupted animation may settle
+    // again, but it must not replay the same cow or spend another lottery draw.
     if (transition.needsCow === null) transition.needsCow = chooseCow();
     currentTransition = transition;
     const needsCow = transition.needsCow;
+    transition.needsCow = false;
     if (!needsCow) {
       const current = generation;
       const movements = tiles.map(([el, rect], i) => {
@@ -233,8 +239,8 @@
       return true;
     }
     if (active.length && substantial) {
-      // A late resize must not just kill the cow animation.
-      pending = currentTransition || { before: snapshot, needsCow: null };
+      // Finish the interrupted reassembly normally, without another cow draw.
+      pending = currentTransition || { before: snapshot, needsCow: false };
       cancel();
       settle();
       return true;
