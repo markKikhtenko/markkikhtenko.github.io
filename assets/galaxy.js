@@ -166,13 +166,13 @@
   const dust = Array.from({ length: lite ? 400 : 980 }, () => ({
     a: random() * tau, d: random(), s: random(),
   }));
-  function tunnel(t, reveal, hole) {
+  function tunnel(t, zoom) {
     const wave = 1 - (1 - clamp((t - ignition) / .095)) ** 2;
     if (t < .175) starburst(t, wave);
     if (!wave) return;
     const burst = ease((t - .103) / .115);
     ctx.save();
-    const radius = (unit * .24 + Math.hypot(w, h) * .68 * burst) * (1 + reveal);
+    const radius = (unit * .24 + Math.hypot(w, h) * .68 * burst) * (1 + zoom);
     ctx.globalAlpha = ease((t - .103) / .055);
     ctx.rotate(t * 3.1);
     ctx.drawImage(vortex, -radius, -radius, 2 * radius, 2 * radius);
@@ -189,7 +189,7 @@
       const r = (1 - burst) * ring * speed + burst * radius * f ** 2 * .7;
       const angle = a + t * 2 + 3 / (.4 + f);
       const x = r * Math.cos(angle), y = r * Math.sin(angle);
-      ctx.globalAlpha = (.22 + .7 * s) * (1 - reveal) * ease(wave * 2.5);
+      ctx.globalAlpha = (.22 + .7 * s) * (1 - zoom) * ease(wave * 2.5);
       if (wave < 1 && s > .62) {
         const tail = 1 - .38 * (1 - wave);
         ctx.beginPath();
@@ -202,14 +202,16 @@
       ctx.fillRect(x, y, 1 + s * 1.4, 1 + s * 1.4);
     }
     ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = burst;
+    // Let the rim fade in place before the page becomes readable.
+    ctx.globalAlpha = burst * (1 - ease(zoom * 1.5));
+    const hole = unit * .068 * ease((t - .2) / .05);
     if (hole > 0) {
       const rim = ctx.createRadialGradient(0, 0, 0, 0, 0, hole * 1.65);
       rim.addColorStop(0, "#010216");
-      rim.addColorStop(.51 - .25 * reveal, "#080c38");
+      rim.addColorStop(.51, "#080c38");
       rim.addColorStop(.59, "#4475cb");
-      rim.addColorStop(.62 + .08 * reveal, "#fff");
-      rim.addColorStop(.72 + .08 * reveal, "#bee7ffcc");
+      rim.addColorStop(.62, "#fff");
+      rim.addColorStop(.72, "#bee7ffcc");
       rim.addColorStop(1, "#c8edff00");
       circle(ctx, 0, 0, hole * 1.65, rim);
     }
@@ -354,21 +356,11 @@
     }
   }
 
-  // Fade through the centre of the vortex onto the live page underneath.
-  function revealPage(progress, edge) {
-    const mask = ctx.createRadialGradient(0, 0, edge * .3, 0, 0, edge * 1.25);
-    mask.addColorStop(0, "#000");
-    mask.addColorStop(1, "transparent");
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.globalAlpha = ease(progress * 3);
-    ctx.fillStyle = mask;
-    ctx.fillRect(-w / 2, -h / 2, w, h);
-    ctx.restore();
-    intro.classList.add("revealing");
-    skip.style.opacity = 1 - ease(progress / .18);
-    intro.style.opacity = 1 - ease((progress - .14) / .82);
-    if (progress > .65) intro.style.pointerEvents = "none";
+  function revealPage(progress, zoom) {
+    canvas.style.opacity = 1 - zoom;
+    skip.style.opacity = 1 - ease(progress / .25);
+    intro.style.opacity = 1 - ease((progress - .14) / .86);
+    if (progress > .6) intro.style.pointerEvents = "none";
   }
 
   let elapsed = 0;
@@ -378,12 +370,17 @@
   function paint(now) {
     const t = clamp((elapsed + now - visibleSince) / duration);
     if (t >= 1 || !intro.isConnected) return finish();
+    const progress = clamp((t - .745) / .255);
+    const zoom = ease(progress / .44);
+    if (progress > 0) revealPage(progress, zoom);
+    frame = requestAnimationFrame(paint);
+    if (zoom === 1) return;
     if (++samples === 2) sampleStart = now;
     if (samples === 8 && now - sampleStart > 200 && canvas.width * canvas.height > 750000) {
       pixelBudget = 750000;
       resize();
     }
-    // Only soft clouds remain. Keep the mask inexpensive and the page at native resolution.
+    // Only soft clouds remain. Keep the page at native resolution.
     if (t >= .8 && pixelBudget > 450000) {
       pixelBudget = 450000;
       resize();
@@ -392,12 +389,8 @@
     ctx.translate(w / 2, h / 2);
     sky(t);
     if (!vortex && (samples > 1 || t >= ignition)) vortex = makeVortex();
-    const reveal = ease((t - .77) / .23);
-    const hole = unit * .068 * ease((t - .2) / .05) + Math.hypot(w, h) * reveal * .75;
-    tunnel(t, reveal, hole);
+    tunnel(t, zoom);
     if (t < .83) fly(t);
-    if (reveal > 0) revealPage(reveal, hole);
-    frame = requestAnimationFrame(paint);
   }
   function visibility() {
     if (document.hidden) {

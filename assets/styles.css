@@ -1144,9 +1144,6 @@ dialog::backdrop {
     user-select: none;
     touch-action: manipulation;
   }
-  .galaxy.revealing {
-    background: transparent;
-  }
   .galaxy canvas {
     width: 100%;
     height: 100%;
