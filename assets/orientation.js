@@ -95,6 +95,26 @@
     tiles.sort((a, b) => a[1].y - b[1].y || a[1].x - b[1].x);
     tiles = tiles.slice(0, 8);
 
+    // Most transitions are uneventful: only one in five needs the cow.
+    const needsCow = Math.random() < .2;
+    if (!needsCow) {
+      const current = generation;
+      const movements = tiles.map(([el, rect], i) => {
+        const o = offset(before.get(el), rect, i);
+        return animate(el, [
+          { transformOrigin: "0 0", transform: transform(o.x, o.y, o.sx, o.sy) },
+          { transformOrigin: "0 0", transform: "none" },
+        ], { duration: 540, delay: i * 48, easing: "cubic-bezier(.22,1,.36,1)" });
+      });
+      // All animations use fill: both, so release them after the last tile.
+      movements.at(-1).onfinish = () => {
+        if (generation !== current) return;
+        cancel();
+        remember();
+      };
+      return;
+    }
+
     // Choose a reachable block with enough space for the cow to approach.
     const room = r => Math.max(r.x, innerWidth - r.x - r.w);
     const candidates = tiles.filter(([, r]) => r.y >= 72 && r.y + r.h <= innerHeight + 12 && room(r) >= 92);
