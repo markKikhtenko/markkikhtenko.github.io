@@ -116,14 +116,17 @@
       ], { duration: 540, delay: i * 48, easing: ease });
     });
     const o = offset(before.get(target), r, tiles.length);
-    // The final tile waits just outside its slot until the cow makes contact.
+    // Let the misplaced tile linger after every other block has settled.
+    const reassemblyDuration = 3800;
+    const crooked = transform(shift, 0) + " rotate(" + (-dir * 2.4) + "deg)";
+    const pushEase = "cubic-bezier(.45,.05,.22,1)";
     animate(target, [
       { transformOrigin: "0 0", transform: transform(o.x, o.y, o.sx, o.sy), offset: 0, easing: ease },
-      { transformOrigin: "0 0", transform: transform(shift, 0), offset: .46 },
-      { transformOrigin: "0 0", transform: transform(shift, 0), offset: .65, easing: "cubic-bezier(.45,.05,.22,1)" },
-      { transformOrigin: "0 0", transform: "none", offset: .90 },
+      { transformOrigin: "0 0", transform: crooked, offset: .21 },
+      { transformOrigin: "0 0", transform: crooked, offset: .63, easing: pushEase },
+      { transformOrigin: "0 0", transform: "none", offset: .83 },
       { transformOrigin: "0 0", transform: "none", offset: 1 },
-    ], { duration: 1370 });
+    ], { duration: reassemblyDuration });
 
     const wrapper = document.createElement("div");
     wrapper.className = "orientation-cow";
@@ -139,19 +142,20 @@
     const x = clamp(edge, 4, innerWidth - cowSize - 4);
     const y = clamp(r.y + r.h * .55 - cowSize / 2, 70, Math.max(70, innerHeight - cowSize - 6));
     const contact = clamp(x + shift, 2, innerWidth - cowSize - 2) - x;
-    const approach = clamp(x + shift - dir * 36, 0, innerWidth - cowSize) - x;
+    const approach = contact - dir * 88;
     wrapper.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + cowSize + "px;height:" + cowSize + "px";
     document.body.append(wrapper);
     cow = wrapper;
     const current = generation;
     const journey = animate(wrapper, [
-      { transform: transform(approach, 7), opacity: 0, offset: 0 },
-      { transform: transform(approach, 7), opacity: 0, offset: .30 },
-      { transform: transform(contact, -3), opacity: 1, offset: .56 },
-      { transform: transform(contact, 0), opacity: 1, offset: .65 },
-      { transform: transform(0, 0), opacity: 1, offset: .90, easing: ease },
-      { transform: transform(dir * 12, -5), opacity: 0, offset: 1 },
-    ], { duration: 1370 });
+      { transform: transform(approach, 9), opacity: 0, offset: 0 },
+      { transform: transform(approach, 9), opacity: 0, offset: .43, easing: "ease-out" },
+      { transform: transform(contact, -3), opacity: 1, offset: .60, easing: "ease-in-out" },
+      { transform: transform(contact, 0), opacity: 1, offset: .63, easing: pushEase },
+      { transform: transform(0, 0), opacity: 1, offset: .83 },
+      { transform: transform(0, 0), opacity: 1, offset: .87, easing: "ease-in" },
+      { transform: transform(dir * 58, -18), opacity: 0, offset: 1 },
+    ], { duration: reassemblyDuration });
     journey.onfinish = () => {
       if (generation !== current) return;
       cancel();
