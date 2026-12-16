@@ -3205,3 +3205,66 @@ dialog::backdrop {
   .foot.foot-minimal { padding: 12px 0; }
   .contact-links .contact-icon { color: #444; }
 }
+
+
+/* Private-in-spirit, publicly hosted personal easter egg. */
+.footer-secret {
+  appearance: none;
+  display: block;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color .25s, text-shadow .25s;
+  touch-action: manipulation;
+  user-select: none;
+}
+.footer-secret:focus-visible { outline: 2px solid #a6b0ec; outline-offset: 4px; }
+.footer-secret[data-taps="1"] { color: #b6c0ff; text-shadow: 0 0 12px #9eadff65; }
+.footer-secret[data-taps="2"] { color: #d7ddff; text-shadow: 0 0 18px #9eadffbb; }
+#personalDialog.personal-dialog {
+  box-sizing: border-box;
+  width: min(660px, calc(100% - 32px));
+  max-width: 660px;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  color: #e8eaf5;
+  background: #11131c;
+  border: 1px solid #34394b;
+  border-radius: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 80px #0008;
+}
+#personalDialog::backdrop { background: rgba(5, 6, 12, .78); backdrop-filter: blur(7px); }
+#personalDialog[open] { animation: personal-reveal .32s ease-out both; }
+@keyframes personal-reveal { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.personal-dialog-inner { position: relative; padding: 26px; }
+.personal-dialog .personal-close { position: absolute; top: 16px; right: 16px; z-index: 1; }
+.personal-kicker { color: #9ca5c3; font: 10px var(--mono); letter-spacing: .06em; padding-right: 45px; margin-bottom: 20px; }
+.personal-photo { display: block; width: 100%; height: auto; aspect-ratio: 2048 / 1365; object-fit: contain; border-radius: 12px; margin-bottom: 24px; }
+.personal-photo[hidden] { display: none; }
+.personal-dialog h2 { font-size: clamp(29px, 4vw, 38px); line-height: 1.15; margin: 0 0 18px; font-weight: 620; }
+.personal-dialog p { font-size: 15px; line-height: 1.65; color: #c4c9d8; margin: 0 0 12px; }
+.personal-dialog .personal-signoff { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #303444; font-size: 13px; font-style: italic; color: #9ca5c3; }
+@media screen and (max-width: 600px) {
+  #personalDialog.personal-dialog { width: calc(100% - 24px); max-height: calc(100dvh - 24px); border-radius: 16px; }
+  .personal-dialog-inner { padding: 20px; }
+  .personal-dialog p { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #personalDialog[open] { animation: none; }
+  .footer-secret { transition: none; }
+}
+@media print {
+  #personalDialog { display: none !important; }
+  .footer-secret { color: inherit; }
+}

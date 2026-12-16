@@ -348,3 +348,62 @@ window.addEventListener("hashchange", followCaseLink);
 render();
 followCaseLink();
 mountEffects();
+
+
+// A small personal easter egg, discovered by three consecutive footer taps.
+(() => {
+  const trigger = document.getElementById("footerSecret");
+  const personal = document.getElementById("personalDialog");
+  const photo = document.getElementById("personalPhoto");
+  const close = document.getElementById("closePersonal");
+  if (!trigger || !personal || !photo || !close) return;
+
+  let taps = 0;
+  let resetTimer;
+  let photoLoaded = false;
+  let counted = false;
+  const reset = () => {
+    taps = 0;
+    trigger.removeAttribute("data-taps");
+    clearTimeout(resetTimer);
+  };
+  photo.addEventListener("load", () => {
+    photoLoaded = true;
+    photo.hidden = false;
+  });
+  photo.addEventListener("error", () => {
+    photoLoaded = false;
+    photo.hidden = true;
+  });
+  trigger.addEventListener("click", () => {
+    if (personal.open || dialog.open) return;
+    clearTimeout(resetTimer);
+    taps++;
+    if (taps < 3) {
+      trigger.dataset.taps = String(taps);
+      resetTimer = setTimeout(reset, 1800);
+      return;
+    }
+    reset();
+    if (!photoLoaded) photo.src = "assets/beyond-cv-personal.webp";
+    personal.showModal();
+    personal.scrollTop = 0;
+    document.documentElement.classList.add("dialog-open");
+    if (!counted) {
+      trackPortfolioEvent("easter-egg-found", "Beyond CV · И это тоже я");
+      counted = true;
+    }
+  });
+  close.addEventListener("click", () => personal.close());
+  personal.addEventListener("click", (event) => {
+    if (event.target !== personal) return;
+    const rect = personal.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) personal.close();
+  });
+  personal.addEventListener("close", () => {
+    reset();
+    if (!dialog.open) document.documentElement.classList.remove("dialog-open");
+    trigger.focus({ preventScroll: true });
+  });
+})();
