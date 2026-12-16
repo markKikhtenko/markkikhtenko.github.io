@@ -3226,6 +3226,16 @@ dialog::backdrop {
   touch-action: manipulation;
   user-select: none;
 }
+/* A short, soft glow separated by a long quiet interval. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .footer-secret:not([data-taps]):not(:hover):not(:focus-visible) {
+    animation: footer-secret-hint 7s ease-in-out infinite;
+  }
+}
+@keyframes footer-secret-hint {
+  0%, 72%, 100% { color: var(--text); text-shadow: 0 0 0 transparent; }
+  82% { color: #c4ccf8; text-shadow: 0 0 10px #9eadff55; }
+}
 .footer-secret:focus-visible { outline: 2px solid #a6b0ec; outline-offset: 4px; }
 .footer-secret[data-taps="1"] { color: #b6c0ff; text-shadow: 0 0 12px #9eadff65; }
 .footer-secret[data-taps="2"] { color: #d7ddff; text-shadow: 0 0 18px #9eadffbb; }
