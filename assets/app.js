@@ -54,7 +54,7 @@ function renderLayeredArchitecture(model, heading) {
 }
 function renderRecognition(model, sources, heading) {
   const trophy = '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v14a10 10 0 0 1-20 0V6ZM14 10H6v5a9 9 0 0 0 9 9m19-14h8v5a9 9 0 0 1-9 9M24 30v10m-9 2h18m-15-2h12"/></svg>';
-  return `<section class="detail-section case-recognition"><div class="recognition-header">${trophy}<div><div class="recognition-kicker">Отраслевое признание · ${esc(model.date)}</div><${heading}>${esc(model.title)}</${heading}><strong>${esc(model.nomination)}</strong></div></div><p>${esc(model.description)}</p><p class="recognition-note">${esc(model.note)}</p><div class="source-links">${(sources || []).map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a>`).join("")}</div></section>`;
+  return `<section class="detail-section case-recognition"><div class="recognition-header">${trophy}<div><div class="recognition-kicker">Отраслевое признание · ${esc(model.date)}</div><${heading}>${esc(model.title)}</${heading}><strong>${esc(model.nomination)}</strong></div></div><p>${esc(model.description)}</p>${model.note ? `<p class="recognition-note">${esc(model.note)}</p>` : ""}<div class="source-links">${(sources || []).map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a>`).join("")}</div></section>`;
 }
 function renderExchange(model, heading) {
   const node = ([title, description], modifier = "") =>
@@ -113,7 +113,7 @@ function detail(c, printing = false) {
   if (c.illustration === "npp" && !printing) html += renderNppIllustration();
   if (c.metrics)
     html += `<div class="detail-metrics${c.metrics.length === 4 ? " detail-metrics-four" : ""}">${c.metrics.map(([v, l]) => `<div class="detail-metric"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("")}</div>`;
-  html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Что конкретно делал</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Личный вклад</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if (c.exchange) html += renderExchange(c.exchange, heading);
   if (c.portfolioManagement) html += renderPortfolioManagement(c.portfolioManagement, heading);
   if (c.engineeringAreas) html += renderEngineeringAreas(c.engineeringAreas, heading);
