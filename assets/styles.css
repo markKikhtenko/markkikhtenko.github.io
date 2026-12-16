@@ -3148,11 +3148,11 @@ dialog::backdrop {
 /* Independent contact/footer refinement: no enclosing card or repeated metadata. */
 .contact.contact-minimal {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   gap: 24px;
-  padding: clamp(44px, 6vw, 88px) 0 48px;
+  padding: 8px 0 32px;
   background: none;
   border: 0;
   border-radius: 0;
@@ -3182,15 +3182,21 @@ dialog::backdrop {
 }
 .foot.foot-minimal {
   border-top: 1px solid var(--line);
-  padding: 24px 0 36px;
+  padding: 20px 0 26px;
   align-items: flex-end;
   gap: 14px;
 }
 .footer-brand { display: flex; flex-direction: column; gap: 5px; }
 .footer-brand strong { color: var(--text); font-size: 15px; font-weight: 600; }
 .footer-motto { font-size: 12px; }
+@media screen {
+  #skills.section { margin-bottom: clamp(36px, 4vw, 56px); }
+}
+@media screen and (max-width: 900px) {
+  .contact.contact-minimal { flex-direction: column; align-items: flex-start; gap: 20px; }
+}
 @media screen and (max-width: 600px) {
-  .contact.contact-minimal { padding: 44px 0 36px; gap: 20px; }
+  .contact.contact-minimal { padding: 0 0 26px; gap: 18px; }
   .contact-links .button { padding: 10px 12px; gap: 7px; }
   .foot.foot-minimal { align-items: flex-start; }
 }
