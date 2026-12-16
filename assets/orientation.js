@@ -264,15 +264,15 @@
     startPolling();
   }
 
-  // A single playful flyby after one minute of visible browsing.
+  // Rare independent flyby: 20% of page visits, after 60–180 seconds of visible browsing.
   // Time in background tabs does not count, and the surprise never repeats
   // on the same page or interrupts a dialog or responsive reassembly.
   let flight = null;
   let flightAnimation = null;
   let flightTimer = 0;
   let flightStartedAt = null;
-  let flightRemaining = 60000;
-  let flightDone = false;
+  let flightRemaining = 60000 + Math.floor(Math.random() * 120001);
+  let flightDone = Math.random() >= .2;
   let printing = false;
 
   function stopFlyby() {
