@@ -24,6 +24,16 @@
   let cow = null;
   let generation = 0;
   let pending = null;
+  let currentTransition = null;
+  // Random spacing, not independent coin flips: at least three ordinary
+  // reassemblies between cow appearances, averaging one cow per five.
+  const nextCowGap = () => 4 + Math.floor(Math.random() * 3);
+  let transitionsUntilCow = nextCowGap();
+  function chooseCow() {
+    if (--transitionsUntilCow > 0) return false;
+    transitionsUntilCow = nextCowGap();
+    return true;
+  }
   let settleTimer = 0;
   let pollTimer = 0;
   let size = { w: innerWidth, h: innerHeight };
@@ -44,6 +54,7 @@
     generation++;
     active.forEach(a => a.cancel());
     active = [];
+    currentTransition = null;
     cow?.remove();
     cow = null;
   }
@@ -77,7 +88,8 @@
     return a;
   }
 
-  function rebuild(before) {
+  function rebuild(transition) {
+    const before = transition.before;
     const after = readTiles();
     snapshot = after;
     if (!allowed()) return;
@@ -95,8 +107,10 @@
     tiles.sort((a, b) => a[1].y - b[1].y || a[1].x - b[1].x);
     tiles = tiles.slice(0, 8);
 
-    // Most transitions are uneventful: only one in five needs the cow.
-    const needsCow = Math.random() < .2;
+    // Decide only once per settled reassembly. Late resize events reuse it.
+    if (transition.needsCow === null) transition.needsCow = chooseCow();
+    currentTransition = transition;
+    const needsCow = transition.needsCow;
     if (!needsCow) {
       const current = generation;
       const movements = tiles.map(([el, rect], i) => {
@@ -195,13 +209,13 @@
     settleTimer = setTimeout(() => {
       settleTimer = 0;
       if (!pending) return;
-      const before = pending;
+      const transition = pending;
       pending = null;
       // Wait until OS snapping, resize and layout have settled.
       requestAnimationFrame(() => {
-        if (!pending && allowed()) rebuild(before);
+        if (!pending && allowed()) rebuild(transition);
       });
-    }, 320);
+    }, 600);
   }
   function detect() {
     const next = layoutKey();
@@ -209,7 +223,7 @@
     size = { w: innerWidth, h: innerHeight };
     if (next !== mode) {
       mode = next;
-      if (!pending) pending = snapshot;
+      if (!pending) pending = { before: snapshot, needsCow: null };
       cancel();
       settle();
       return true;
@@ -220,7 +234,7 @@
     }
     if (active.length && substantial) {
       // A late resize must not just kill the cow animation.
-      pending = snapshot;
+      pending = currentTransition || { before: snapshot, needsCow: null };
       cancel();
       settle();
       return true;
