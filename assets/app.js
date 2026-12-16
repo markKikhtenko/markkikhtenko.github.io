@@ -22,24 +22,40 @@ function renderRecovery(model, heading) {
   const branch = (merge = false) => `<div class="recovery-branch" aria-hidden="true"><svg viewBox="0 0 200 40" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="${merge ? "M50 3V20H150V3M100 20V37m-2.5-4 2.5 4 2.5-4" : "M100 3V20H50V37M100 20H150V37M47.5 33L50 37l2.5-4M147.5 33L150 37l2.5-4"}"/></svg></div>`;
   return `<div class="detail-section"><${heading}>Модель стабилизации проекта</${heading}><div class="schematic recovery-schematic" role="group" aria-label="Стабилизация проекта: исходное состояние, техническое руководство, архитектурные схемы и координация внешней команды, управляемая реализация">${node(model.before, "recovery-before")}${arrowDown}${node(model.lead, "core")}${branch()}<div class="recovery-streams">${model.streams.map((stream) => node(stream)).join("")}</div>${branch(true)}${node(model.after, "recovery-after")}</div></div>`;
 }
+function renderLayeredArchitecture(model, heading) {
+  const icons = {
+    instrument: '<svg aria-hidden="true" viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="4" width="34" height="27" rx="4"/><rect x="12" y="9" width="24" height="10" rx="1"/><path d="M12 25h10m9 0h5M12 31v4m24-4v4"/></svg>',
+    robots: '<svg aria-hidden="true" viewBox="0 0 80 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g id="robot-arm"><path d="M7 32h24M19 32V23L11 14 21 5 31 14v8m-4-1 4 4 4-4"/><circle cx="11" cy="14" r="3"/><circle cx="21" cy="5" r="3"/></g><g transform="translate(40 0)"><path d="M7 32h24M19 32V23L11 14 21 5 31 14v8m-4-1 4 4 4-4"/><circle cx="11" cy="14" r="3"/><circle cx="21" cy="5" r="3"/></g></svg>'.replace(' id="robot-arm"', ''),
+  };
+  const node = ([title, description], modifier = "", icon = "") =>
+    `<div class="node layered-node ${modifier}">${icons[icon] || ""}<strong>${esc(title)}</strong>${description ? `<span>${esc(description)}</span>` : ""}</div>`;
+  const branch = (path, label = "") => `<div class="layered-branch"><svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="${path}"/></svg>${label ? `<span>${esc(label)}</span>` : ""}</div>`;
+  return `<div class="detail-section"><${heading}>Концептуальная архитектура решения</${heading}><div class="schematic layered-schematic" role="group" aria-label="Четыре лаборатории, приборы и роботы, LIMS и интеграции с 1С">${node([model.scope], "layered-scope")}${branch("M100 3V20H50V37M100 20H150V37")}<div class="layered-row">${model.equipment.map((item) => node([item.title, item.description], item.icon === "robots" ? "layered-robot" : "", item.icon)).join("")}</div>${branch("M50 3V20H150V3M100 20V37", model.equipmentLink)}${node(model.core, "core")}${branch("M100 3V20H50V37M100 20H150V37", model.enterpriseLink)}<div class="layered-row">${model.enterprise.map((item) => node(item)).join("")}</div></div></div>`;
+}
+function renderRecognition(model, sources, heading) {
+  const trophy = '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v14a10 10 0 0 1-20 0V6ZM14 10H6v5a9 9 0 0 0 9 9m19-14h8v5a9 9 0 0 1-9 9M24 30v10m-9 2h18m-15-2h12"/></svg>';
+  return `<section class="detail-section case-recognition"><div class="recognition-header">${trophy}<div><div class="recognition-kicker">Отраслевое признание · ${esc(model.date)}</div><${heading}>${esc(model.title)}</${heading}><strong>${esc(model.nomination)}</strong></div></div><p>${esc(model.description)}</p><p class="recognition-note">${esc(model.note)}</p><div class="source-links">${(sources || []).map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a>`).join("")}</div></section>`;
+}
 function detail(c, printing = false) {
   let html = "";
   const heading = printing ? "h4" : "h3";
   if (!printing)
     html += `<div class="eyebrow">${esc(c.type)}</div><h2 id="dialogTitle">${esc(c.title)}</h2><p>${esc(c.summary)}</p>`;
   if (c.metrics)
-    html += `<div class="detail-metrics">${c.metrics.map(([v, l]) => `<div class="detail-metric"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("")}</div>`;
+    html += `<div class="detail-metrics${c.metrics.length === 4 ? " detail-metrics-four" : ""}">${c.metrics.map(([v, l]) => `<div class="detail-metric"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("")}</div>`;
   html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Что конкретно делал</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if (c.process)
     html += `<div class="detail-section"><${heading}>Предпроектный цикл</${heading}><ol class="schematic process-schematic" aria-label="Этапы предпроектной проработки">${c.process.map(([title, description], i) => `<li class="process-step"><div class="node ${i === 2 ? "core" : ""}"><span class="process-index" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><strong>${esc(title)}</strong><span class="process-description">${esc(description)}</span></div>${i < c.process.length - 1 ? `<span class="process-arrow" aria-hidden="true"><svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v19m-4-4 4 4 4-4"/></svg></span>` : ""}</li>`).join("")}</ol></div>`;
   if (c.collaboration) html += renderCollaboration(c.collaboration, heading);
   if (c.recovery) html += renderRecovery(c.recovery, heading);
+  if (c.layeredArchitecture) html += renderLayeredArchitecture(c.layeredArchitecture, heading);
   if (c.diagram)
     html += `<div class="detail-section"><${heading}>Концептуальная схема</${heading}><div class="schematic" role="group" aria-label="Упрощенная схема взаимодействия">${c.diagram.map(([v, t]) => (t === "link" ? `<div class="connector"><span class="connector-label">${esc(v)}</span><span class="connector-track" aria-hidden="true"></span></div>` : `<div class="node ${t === "core" ? "core" : ""}">${esc(v)}</div>`)).join("")}</div></div>`;
   if (c.extra)
     html += `<div class="detail-section"><${heading}>Охват</${heading}><p>${esc(c.extra)}</p></div>`;
   html += `<div class="detail-section outcome"><${heading}>Результат</${heading}><p>${esc(c.result)}</p></div>`;
-  if (c.sources)
+  if (c.recognition) html += renderRecognition(c.recognition, c.sources, heading);
+  if (c.sources && !c.recognition)
     html += `<div class="detail-section"><${heading}>Публичные источники</${heading}><div class="source-links">${c.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div></div>`;
   if (c.note) html += `<p class="detail-note">${esc(c.note)}</p>`;
   return html;

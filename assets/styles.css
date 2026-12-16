@@ -2850,3 +2850,80 @@ dialog::backdrop {
   .recovery-schematic .recovery-node { color: #222; background: #fff; border: 1px solid #999; }
   .recovery-schematic .recovery-node span, .recovery-connector, .recovery-branch { color: #555; }
 }
+
+/* Layered industrial integration diagram and case-level recognition. */
+.layered-schematic {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 18px;
+}
+.layered-schematic .layered-node {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.layered-schematic > .layered-node { flex: none; width: 100%; }
+.layered-node span { font-size: 11px; font-weight: 400; color: #a3afd4; }
+.layered-node svg { width: auto; height: 36px; max-width: 84px; color: #a3afd4; }
+.layered-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.layered-branch { position: relative; height: 40px; color: #a3afd4; }
+.layered-branch svg { width: 100%; height: 100%; display: block; }
+.layered-branch span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #192139;
+  color: #a3afd4;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.detail-metrics.detail-metrics-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.case-recognition {
+  border: 1px solid #947442;
+  border-radius: 12px;
+  padding: 18px;
+  background: rgba(189, 155, 87, .05);
+  break-inside: avoid;
+}
+.recognition-header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.recognition-header > div { min-width: 0; }
+.recognition-header svg { width: 46px; height: 46px; flex: none; color: #bd9b57; }
+.recognition-kicker { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #bd9b57; }
+.case-recognition .recognition-header :is(h3, h4) { margin: 6px 0; font-size: 18px; }
+.recognition-header strong { color: #bd9b57; font-size: 13px; }
+.case-recognition .recognition-note { font-size: 12px; opacity: .8; }
+.case-recognition .source-links { margin-top: 12px; }
+@media screen {
+  .layered-schematic .layered-robot { border-color: #8b9bdf; background: rgba(139, 155, 223, .09); }
+  .case[data-id="balakovo"] .detail-metric:last-child strong { color: #bd9b57; }
+  @media (max-width: 760px) {
+    .layered-schematic { padding: 10px; }
+    .layered-row { gap: 8px; }
+    .layered-schematic .layered-node { padding: 10px 6px; font-size: 12px; }
+    .layered-node span { font-size: 10px; }
+    .case-recognition { padding: 12px; }
+    .recognition-header { gap: 10px; }
+    .recognition-header svg { width: 36px; height: 36px; }
+  }
+}
+@media print {
+  .layered-schematic { break-inside: avoid; }
+  .layered-schematic .layered-node { color: #222; background: #fff; border: 1px solid #999; }
+  .layered-node span, .layered-node svg, .layered-branch { color: #555; }
+  .layered-branch span { background: white; color: #333; }
+  .case-recognition { background: white; }
+  .recognition-header strong, .recognition-kicker, .recognition-header svg { color: #795a27; }
+}
