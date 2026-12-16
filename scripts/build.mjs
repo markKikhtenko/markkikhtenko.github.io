@@ -1,4 +1,5 @@
-import { cpSync, mkdirSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 mkdirSync("dist", { recursive: true });
 for (const path of [
@@ -7,4 +8,19 @@ for (const path of [
 ]) {
   cpSync(path, `dist/${path}`, { recursive: true });
 }
-console.log("Prepared static site in dist/");
+// Fingerprint deployed assets independently of the release version, so
+// content-only edits cannot reuse stale JavaScript or CSS cache entries.
+const htmlPath = "dist/index.html";
+const html = readFileSync(htmlPath, "utf8");
+const fingerprinted = html.replace(
+  /((?:src|href)=")(assets\/[a-zA-Z0-9._/-]+\.(?:js|css))\?v=[^"]+(")/g,
+  (_, prefix, path, suffix) => {
+    const hash = createHash("sha256")
+      .update(readFileSync(`dist/${path}`))
+      .digest("hex")
+      .slice(0, 16);
+    return `${prefix}${path}?v=${hash}${suffix}`;
+  },
+);
+writeFileSync(htmlPath, fingerprinted);
+console.log("Prepared static site in dist/ with fingerprinted assets");
