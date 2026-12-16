@@ -1151,10 +1151,15 @@ dialog::backdrop {
   }
   @media (max-width: 600px), (pointer: coarse) and (max-width: 900px) {
     .galaxy:not([hidden]) {
-      bottom: auto;
+      inset: 0;
+      min-height: 100vh;
+      min-height: 100lvh;
+      overflow: hidden;
+      background: #040510;
+    }
+    .galaxy canvas {
       height: 100vh;
       height: 100dvh;
-      overflow: hidden;
     }
   }
   .galaxy button {
@@ -3452,3 +3457,17 @@ dialog::backdrop {
 .resume-actions a, .resume-actions button { color: #b7c3ff; font: inherit; background: none; border: 0; padding: 3px 0; cursor: pointer; }
 .resume-actions a:hover, .resume-actions button:hover { color: #eef0ff; text-decoration: underline; }
 @media print { .resume-actions, #downloadResume { display: none !important; } }
+
+
+/* Mobile Safari: keep the page concealed beneath the full-viewport intro,
+   even when translucent browser chrome exposes the large viewport.
+   The selector stops matching on skip, failure, removal or planned reveal. */
+@media screen and (max-width: 600px), screen and (pointer: coarse) and (max-width: 900px) {
+  html:has(body > .galaxy:not([hidden]):not(.revealing)),
+  body:has(> .galaxy:not([hidden]):not(.revealing)) {
+    background: #040510;
+  }
+  body:has(> .galaxy:not([hidden]):not(.revealing)) > :is(header, main, .ambient, .scroll-meter) {
+    visibility: hidden;
+  }
+}

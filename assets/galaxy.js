@@ -59,14 +59,15 @@
   let pixelBudget = lite ? 850000 : 2000000;
   function resize() {
     compact = compactScreen.matches;
-    // Safari's browser controls can change the visible height independently
-    // of the layout viewport. Match the canvas to the actually visible area.
+    // Size only the animated canvas to the visual viewport. The opaque
+    // overlay must continue to cover the full layout/large viewport,
+    // including the area behind Safari's translucent browser controls.
     if (compact && viewport && Math.abs(viewport.scale - 1) < .01 && viewport.height > 0) {
-      intro.style.height = Math.round(viewport.height) + "px";
+      canvas.style.height = Math.round(viewport.height) + "px";
     } else {
-      intro.style.removeProperty("height");
+      canvas.style.removeProperty("height");
     }
-    const rect = intro.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
     w = Math.max(1, rect.width);
     h = Math.max(1, rect.height);
     unit = Math.min(w, h);
@@ -394,6 +395,8 @@
   }
 
   function revealPage(progress, zoom) {
+    // Restore the page just before the overlay begins its intentional fade.
+    if (progress >= .14) intro.classList.add("revealing");
     canvas.style.opacity = 1 - zoom;
     skip.style.opacity = 1 - ease(progress / .25);
     intro.style.opacity = 1 - ease((progress - .14) / .86);
