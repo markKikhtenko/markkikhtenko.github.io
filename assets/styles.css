@@ -3366,7 +3366,7 @@ dialog::backdrop {
 .personal-dialog-inner {
   position: relative;
   display: block;
-  padding: 44px 32px 32px;
+  padding: 44px 32px 22px;
 }
 .personal-dialog .personal-close { position: absolute; top: 12px; right: 14px; z-index: 1; }
 .personal-photo-frame {
@@ -3374,7 +3374,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   width: 100%;
-  margin: 0 0 24px;
+  margin: 0 0 18px;
   overflow: visible;
 }
 .personal-photo-frame:has(.personal-photo[hidden]) { display: none; }
@@ -3395,19 +3395,19 @@ dialog::backdrop {
 }
 #personalDialog .personal-photo[hidden] { display: none; }
 .personal-story { max-width: 70ch; margin: 0 auto; padding: 0; min-width: 0; }
-.personal-dialog h2 { font-size: clamp(28px, 3.5vw, 36px); line-height: 1.2; margin: 0 0 14px; font-weight: 650; letter-spacing: -.025em; }
-.personal-dialog p { font-size: 17px; line-height: 1.65; color: #d3d7e3; margin: 0 0 16px; }
+.personal-dialog h2 { font-size: clamp(28px, 3.5vw, 36px); line-height: 1.2; margin: 0 0 12px; font-weight: 650; letter-spacing: -.025em; }
+.personal-dialog p { font-size: 17px; line-height: 1.6; color: #d3d7e3; margin: 0 0 12px; }
 .personal-dialog p strong { color: #eef0fc; font-weight: 650; }
-.personal-dialog .personal-signoff { margin: 20px 0 0; color: #d3d7e3; }
+.personal-story p:last-child { margin-bottom: 0; }
 @media screen and (max-width: 600px) {
   #personalDialog.personal-dialog { width: calc(100% - 24px); max-height: calc(100dvh - 24px); border-radius: 16px; }
-  .personal-dialog-inner { padding: 52px 20px 26px; }
-  .personal-photo-frame { margin-bottom: 22px; }
+  .personal-dialog-inner { padding: 52px 20px 20px; }
+  .personal-photo-frame { margin-bottom: 16px; }
   #personalDialog .personal-photo { max-height: min(40dvh, 360px); }
   .personal-dialog p { font-size: 16px; }
 }
 @media screen and (max-width: 420px) {
-  .personal-dialog-inner { padding: 52px 16px 22px; }
+  .personal-dialog-inner { padding: 52px 16px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #personalDialog[open] { animation: none; }
