@@ -2646,3 +2646,59 @@ dialog::backdrop {
     .connector-label { text-align: left; }
   }
 }
+
+/* Sequential process diagram: one-way flow, distinct from integration links. */
+@media screen {
+  .process-schematic {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    list-style: none;
+    padding: 18px;
+    margin: 10px 0 0;
+  }
+  .process-schematic .process-step {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .process-schematic .node {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 36px;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .process-index {
+    position: absolute;
+    top: 14px;
+    left: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #a3afd4;
+    font-variant-numeric: tabular-nums;
+  }
+  .process-description {
+    font-size: 11px;
+    font-weight: 400;
+    color: #a3afd4;
+  }
+  .process-arrow {
+    display: grid;
+    place-items: center;
+    height: 26px;
+    color: #a3afd4;
+  }
+  .process-arrow svg { width: 16px; height: 24px; }
+  @media (max-width: 760px) {
+    .process-schematic { padding: 12px; }
+    .process-schematic .node { padding: 12px 30px; }
+    .process-index { left: 9px; top: 13px; }
+  }
+}
