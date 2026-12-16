@@ -18,6 +18,11 @@
   }
   const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
   let mode = layoutKey();
+  // Count orientation changes, not each responsive breakpoint or DPI change.
+  const screenAxis = () => window.screen.width > window.screen.height ? "landscape" : "portrait";
+  const viewportAxis = () => innerWidth > innerHeight ? "landscape" : "portrait";
+  let settledScreenAxis = screenAxis();
+  let settledViewportAxis = viewportAxis();
   let snapshot = new Map();
   let frame = 0;
   let active = [];
@@ -33,7 +38,7 @@
   function chooseCow() {
     transitionsUntilCow = Math.max(0, transitionsUntilCow - 1);
     // Rapid resize bursts must never cause successive cow appearances.
-    if (transitionsUntilCow > 0 || performance.now() - lastCowStart < 10000) return false;
+    if (transitionsUntilCow > 0 || performance.now() - lastCowStart < 30000) return false;
     transitionsUntilCow = nextCowGap();
     lastCowStart = performance.now();
     return true;
@@ -113,7 +118,14 @@
 
     // Consume the cow decision once. Any interrupted animation may settle
     // again, but it must not replay the same cow or spend another lottery draw.
-    if (transition.needsCow === null) transition.needsCow = chooseCow();
+    if (transition.needsCow === null) {
+      const nextScreenAxis = screenAxis();
+      const nextViewportAxis = viewportAxis();
+      const rotated = nextScreenAxis !== settledScreenAxis || nextViewportAxis !== settledViewportAxis;
+      settledScreenAxis = nextScreenAxis;
+      settledViewportAxis = nextViewportAxis;
+      transition.needsCow = rotated && chooseCow();
+    }
     currentTransition = transition;
     const needsCow = transition.needsCow;
     transition.needsCow = false;
@@ -278,6 +290,8 @@
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     mode = layoutKey();
+    settledScreenAxis = screenAxis();
+    settledViewportAxis = viewportAxis();
     size = { w: innerWidth, h: innerHeight };
     remember();
     stopPolling();
