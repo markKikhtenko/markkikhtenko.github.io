@@ -2109,33 +2109,53 @@ dialog::backdrop {
     z-index: 100;
     pointer-events: none;
   }
-  /* Ambient layers live behind the page and animate on the compositor. */
+  /* Soft aurora behind the content. Isolate the body so the negative
+     ambient layer is above its background, never above interactive cards. */
+  body { isolation: isolate; }
   .ambient {
     position: fixed;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
     z-index: -1;
+    background: radial-gradient(ellipse at 50% 105%, #25214a25, transparent 64%);
   }
   .ambient::before, .ambient::after {
     content: "";
     position: absolute;
-    width: 82%;
-    height: 95%;
-    background: radial-gradient(ellipse, #303f984a, transparent 70%);
-    top: -34%;
-    left: -29%;
-    animation: drift 16s ease-in-out infinite alternate;
+    width: 95%;
+    height: 96%;
+    background: radial-gradient(ellipse at center,
+      #526de84d 0%, #344aaf34 27%, #263b8516 49%, transparent 72%);
+    top: -31%;
+    left: -26%;
+    opacity: .76;
+    animation: ambient-blue 26s ease-in-out infinite alternate;
   }
   .ambient::after {
-    top: -12%;
-    left: 36%;
-    background: radial-gradient(ellipse, #6146c94a, transparent 69%);
-    animation: drift 11s ease-in-out infinite alternate-reverse;
+    top: 20%;
+    left: 43%;
+    width: 88%;
+    height: 92%;
+    background: radial-gradient(ellipse at center,
+      #7752d746 0%, #5733ab2c 29%, #40317812 51%, transparent 73%);
+    opacity: .66;
+    animation: ambient-violet 33s ease-in-out infinite alternate;
   }
-  @keyframes drift {
-    from { transform: translate(-6%, -6%); opacity: .58; }
-    to { transform: translate(7%, 8%); opacity: 1; }
+  @keyframes ambient-blue {
+    0% { transform: translate(-5%, -4%) scale(.94); opacity: .58; }
+    55% { transform: translate(17%, 19%) scale(1.04); opacity: .94; }
+    100% { transform: translate(35%, 40%) scale(1.12); opacity: .72; }
+  }
+  @keyframes ambient-violet {
+    0% { transform: translate(7%, 15%) scale(.98); opacity: .55; }
+    50% { transform: translate(-16%, -8%) scale(1.08); opacity: .86; }
+    100% { transform: translate(-29%, -32%) scale(.97); opacity: .64; }
+  }
+  /* No work for background glow while the intro itself is playing. */
+  body:has(> .galaxy:not([hidden]):not(.revealing)) .ambient::before,
+  body:has(> .galaxy:not([hidden]):not(.revealing)) .ambient::after {
+    animation-play-state: paused;
   }
   @keyframes float {
     from { transform: translateY(-4px) scale(1); }
@@ -2264,7 +2284,22 @@ dialog::backdrop {
     .node { width: 100%; }
   }
   @media (max-width: 960px), (pointer: coarse) {
-    .signal, .ambient::before, .ambient::after { animation: none; }
+    .signal, .ambient::after { animation: none; }
+    .ambient::before {
+      width: 110%;
+      height: 70%;
+      top: -15%;
+      left: -35%;
+      animation-duration: 38s;
+      opacity: .6;
+    }
+    .ambient::after {
+      width: 100%;
+      height: 75%;
+      top: 42%;
+      left: 26%;
+      opacity: .48;
+    }
     .art-light { animation-duration: 18s; }
   }
   .lite :is(.art-light, .architecture, .signal), .lite .ambient::before, .lite .ambient::after {
@@ -3471,3 +3506,5 @@ dialog::backdrop {
     visibility: hidden;
   }
 }
+
+@media print { .ambient { display: none !important; } }
