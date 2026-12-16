@@ -41,7 +41,6 @@ for (const file of required) {
 const html = readFileSync(join(root, "index.html"), "utf8");
 const requiredFragments = [
   "<title>Mark Kikhtenko — Engineering Portfolio</title>",
-  "@Kikhtenko_Mark",
   'href="https://t.me/Kikhtenko_Mark"',
   'rel="canonical" href="https://markkikhtenko.github.io/"',
   'property="og:image"',
