@@ -9,7 +9,8 @@
 
   const life = new AbortController();
   const { signal } = life;
-  const timeout = setTimeout(finish, 4500);
+  const duration = 6000;
+  const timeout = setTimeout(finish, duration + 800);
   let frame;
   function finish() {
     clearTimeout(timeout);
@@ -38,7 +39,7 @@
   const lite = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2 ||
     navigator.connection?.saveData === true;
   const random = Math.random;
-  const scatter = () => random() + random() + random() - 1.5;
+  const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
   function layer(size) {
     const surface = document.createElement("canvas");
@@ -53,140 +54,158 @@
     c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
   }
 
-  // Bake the clumps of gas and stars once in the plane of the spiral.
-  function spiral() {
-    const size = lite ? 960 : 1440;
-    const c = layer(size);
-    const clouds = ["#344ac418", "#b779ff18"].map((color) => {
-      const cloud = layer(96);
-      glow(cloud, 48, 48, 48, color);
-      glow(cloud, 48, 48, 24, "#89ccff24");
-      return cloud.canvas;
-    });
-    c.translate(size / 2, size / 2);
-    c.scale(size / 1500, size / 1500);
-    c.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 1800; i++) {
-      const r = 66 + random() * 610;
-      const angle = i % 4 * tau / 4 - 2.85 * Math.log(r / 350) + scatter() * .48;
-      const x = r * Math.cos(angle);
-      const y = r * Math.sin(angle);
-      const width = 8 + random() * (22 + r * .05);
-      c.globalAlpha = clamp((720 - r) / 310) * (i % 2 ? .32 : 1) * Math.min(1, r / 230);
-      c.drawImage(clouds[i % 3 ? 0 : 1], x - 2 * width, y - 2 * width, 4 * width, 4 * width);
-      c.fillStyle = i % 9 ? "#b1d6ff" : "#ffd3bd";
-      for (let j = 0; j < 20; j++) {
-        const s = .4 + random() ** 5 * 1.6;
-        c.fillRect(x + scatter() * width * 2, y + scatter() * width * 2, s, s);
-      }
-    }
-    return c.canvas;
-  }
-
-  const disc = spiral();
-  const stars = Array.from({ length: lite ? 500 : 1100 }, () => ({
-    x: random() - .5, y: random() - .5, depth: random() ** 4,
-  }));
-  const streams = Array.from({ length: lite ? 240 : 560 }, () => ({
-    phase: random() * tau, distance: random(), light: random(),
-  }));
-  const sky = layer(256);
-  glow(sky, 128, 128, 128, "#242063");
-  const tilt = -.3;
-  let w, h, radius, flat, core, pixelRatio;
+  let w, h, unit, pixelRatio;
   let pixelBudget = lite ? 850000 : 2000000;
   function resize() {
     w = intro.clientWidth;
     h = intro.clientHeight;
+    unit = Math.min(w, h);
     pixelRatio = Math.min(devicePixelRatio, lite ? 1 : 2, Math.sqrt(pixelBudget / (w * h)));
     canvas.width = Math.round(w * pixelRatio);
     canvas.height = Math.round(h * pixelRatio);
-    radius = Math.min(w * .72, h * .85);
-    flat = Math.max(.54, Math.min(.95, h / w * .82));
-    core = Math.min(w, h) * .093;
   }
   resize();
   addEventListener("resize", resize, { signal });
 
-  function drawSky(t, zoom) {
-    ctx.fillStyle = "#030510";
+  function circle(c, x, y, r, color) {
+    c.beginPath();
+    c.arc(x, y, r, 0, tau);
+    c.fillStyle = color;
+    c.fill();
+  }
+
+  // Wind several scales of smooth noise around the same axis. Cache the
+  // cloudy spiral so the animation only needs to rotate and project it.
+  function makeVortex() {
+    const size = lite ? 576 : 896;
+    const c = layer(size);
+    const field = Float32Array.from({ length: 256 * 256 }, () => random() - .5);
+    function noise(x, y) {
+      const i = Math.floor(x), j = Math.floor(y);
+      const u = x - i, v = y - j;
+      const a = i & 255, b = (i + 1) & 255;
+      const m = (j & 255) << 8, n = ((j + 1) & 255) << 8;
+      return (field[m + a] * (1 - u) + field[m + b] * u) * (1 - v) +
+        (field[n + a] * (1 - u) + field[n + b] * u) * v;
+    }
+    const pixels = c.createImageData(size, size);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const x = (i / 4 % size) * 2 / size - 1;
+      const y = Math.floor(i / 4 / size) * 2 / size - 1;
+      const r = Math.sqrt(x * x + y * y);
+      if (r >= 1) continue;
+      const turn = 3.05 * Math.log(.09 + r) + .21 * noise(x * 7, y * 7);
+      const angle = Math.atan2(y, x) + turn;
+      const u = 14 * r * Math.cos(angle), v = 14 * r * Math.sin(angle);
+      const gas = noise(u, v) + .52 * noise(u * 2, v * 2) +
+        .24 * noise(u * 5, v * 5) + .13 * noise(u * 11, v * 11);
+      const arm = Math.sin(angle * 5 + gas * 2.2);
+      const light = clamp(.68 - r * .86 + .15 * arm + .33 * gas + .055 * Math.cos(angle * 12));
+      const hot = Math.exp(-r * 11);
+      pixels.data[i] = 9 + 177 * light + 180 * hot;
+      pixels.data[i + 1] = 23 + 201 * light + 154 * hot;
+      pixels.data[i + 2] = 57 + 213 * light + 95 * hot;
+      pixels.data[i + 3] = 255 * ease((1 - r) * 3);
+    }
+    c.putImageData(pixels, 0, 0);
+    return c.canvas;
+  }
+
+  const stars = Array.from({ length: lite ? 540 : 1050 }, () => ({
+    x: random() - .5, y: random() - .5, depth: random() ** 3,
+  }));
+  function sky(t) {
+    ctx.fillStyle = "#010310";
     ctx.fillRect(-w / 2, -h / 2, w, h);
-    ctx.drawImage(sky.canvas, -radius, -radius, radius * 2, radius * 2);
     for (const { x, y, depth } of stars) {
-      const scale = 1 + depth * (.09 * t + zoom);
-      const px = x * w * scale;
-      const py = y * h * scale;
-      const s = .65 + depth * 1.35;
-      ctx.globalAlpha = .5 + .35 * Math.sin(x * 123 + t * 5);
-      if (depth > .93) glow(ctx, px, py, 9, "#779fffaa");
-      ctx.fillStyle = "#d9e7ff";
-      ctx.fillRect(px, py, s, s);
+      const drift = 1 + .26 * t * depth;
+      const px = x * w * drift, py = y * h * drift;
+      const s = .48 + depth * 1.05;
+      ctx.globalAlpha = .6 + .34 * Math.sin(x * 250 + t * 9);
+      if (depth > .9) glow(ctx, px, py, 7, "#a3caff99");
+      circle(ctx, px, py, s, "#e5f4ff");
     }
     ctx.globalAlpha = 1;
   }
 
-  function drawSpiral(t, pull) {
+  function pearl(t) {
     ctx.save();
-    ctx.rotate(tilt);
-    ctx.scale(radius, radius * flat);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.save();
-    ctx.rotate(.1 + t * .6 + pull * .8);
-    ctx.drawImage(disc, -1, -1, 2, 2);
-    ctx.restore();
-    for (const { phase, distance, light } of streams) {
-      const r = .1 + ((distance + 1 - t * .2) % 1) ** 2 * .8;
-      const a = phase + (t + pull) / r;
-      ctx.strokeStyle = light < .8 ? "#a3c6ff" : "#ffcca8";
-      ctx.globalAlpha = light * (1 - r) * .8;
-      ctx.lineWidth = (light + .5) / radius;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, a, a + .012 / r);
-      ctx.stroke();
-    }
+    ctx.globalAlpha = ease(t / .055) * (1 - ease((t - .145) / .04));
+    const r = unit * (.228 + .03 * ease(t / .14));
+    ctx.scale(r, r);
+    glow(ctx, 0, 0, 1.35, "#92c4ffab");
+    const glass = ctx.createRadialGradient(-.2, -.37, .1, 0, 0, 1);
+    glass.addColorStop(0, "#ffffff");
+    glass.addColorStop(.54, "#eef6ff");
+    glass.addColorStop(.87, "#aec5ea");
+    glass.addColorStop(.97, "#7697cc");
+    glass.addColorStop(1, "#e3fbff");
+    circle(ctx, 0, 0, 1, glass);
+    // The portfolio's isometric cube.
+    ctx.scale(1 / 44, 1 / 44);
+    ctx.translate(-40, -40);
+    const blue = ctx.createLinearGradient(0, 14, 0, 66);
+    blue.addColorStop(0, "#2888dd");
+    blue.addColorStop(1, "#091653");
+    ctx.strokeStyle = blue;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.stroke(new Path2D("M40 14 63 27 63 53 40 66 17 53 17 27ZM17 27 40 40 63 27M40 40V66"));
+    circle(ctx, 40, 40, 5, "#294598");
     ctx.restore();
   }
 
-  function drawHole(t) {
+  function flare(power) {
+    if (power <= 0) return;
     ctx.save();
-    ctx.rotate(tilt);
-    ctx.scale(core, core);
     ctx.globalCompositeOperation = "lighter";
-    glow(ctx, 0, 0, 3.8, "#7540af55");
-    glow(ctx, 0, 0, 2.2, "#ff995588");
-    ctx.save();
-    ctx.scale(1, .2);
-    glow(ctx, 0, 0, 5, "#ffa45699");
+    ctx.globalAlpha = power;
+    glow(ctx, 0, 0, unit * .63, "#c8edff");
+    ctx.scale(1, .035);
+    glow(ctx, 0, 0, w * .53, "#3d8cff");
     ctx.restore();
-    // Hot stream behind the shadow, then the near side across its lower edge.
-    for (const near of [false, true]) {
-      if (near) {
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = "source-over";
-        const ring = ctx.createRadialGradient(0, 0, .8, 0, 0, 1.45);
-        for (const [stop, color] of [
-          [0, "#01020a"], [.25, "#090313"], [.29, "#713642"], [.31, "#fffceb"],
-          [.36, "#ffd89a"], [.5, "#ff934c99"], [1, "transparent"],
-        ]) ring.addColorStop(stop, color);
-        ctx.fillStyle = ring;
-        ctx.fillRect(-1.5, -1.5, 3, 3);
-        ctx.globalCompositeOperation = "lighter";
-      }
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(-5, 0, 10, near ? 2 : -2);
-      ctx.clip();
-      for (let i = 0; i < 150; i++) {
-        const r = 1.09 + (i / 150) ** 2 * 3.3;
-        const phase = i * 2.4 + t * 18 / r;
-        ctx.lineWidth = .005 + .019 / r;
-        ctx.strokeStyle = i % 4 ? "#ff9c66" : "#fff3c9";
-        ctx.globalAlpha = .83 / r;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r, .15 * r + .38 / r, 0, phase, phase + 1.1);
-        ctx.stroke();
-      }
-      ctx.restore();
+  }
+
+  let vortex;
+  const dust = Array.from({ length: lite ? 400 : 980 }, () => ({
+    a: random() * tau, d: random(), s: random(),
+  }));
+  function tunnel(t, closing, logoX, logoRadius) {
+    const burst = ease((t - .126) / .1);
+    if (!burst || closing === 1) return;
+    ctx.save();
+    ctx.translate(logoX * closing, 0);
+    const radius = (unit * .24 + Math.hypot(w, h) * .68 * burst) *
+      (1 - closing) + logoRadius * closing;
+    ctx.globalAlpha = ease((t - .126) / .04);
+    ctx.rotate(t * 3.1);
+    ctx.drawImage(vortex, -radius, -radius, 2 * radius, 2 * radius);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.rotate(t * 1.4);
+    ctx.globalAlpha *= .36;
+    ctx.drawImage(vortex, -.8 * radius, -.8 * radius, 1.6 * radius, 1.6 * radius);
+    ctx.globalAlpha = 1;
+    const ring = unit * .25;
+    for (const { a, d, s } of dust) {
+      const f = (d + 2 - t * .84) % 1;
+      const r = ((1 - burst) * ring * (.93 + .14 * d) + burst * radius * f ** 2 * .7) * (1 - closing);
+      const angle = a + t * 2 + 3 / (.4 + f);
+      ctx.globalAlpha = (.22 + .7 * s) * (1 - closing);
+      ctx.fillStyle = "#effbff";
+      ctx.fillRect(r * Math.cos(angle), r * Math.sin(angle), 1 + s * 1.4, 1 + s * 1.4);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = burst * (1 - closing);
+    const hole = unit * .068 * ease((t - .2) / .05) * (1 - closing);
+    if (hole > 0) {
+      const rim = ctx.createRadialGradient(0, 0, 0, 0, 0, hole * 1.65);
+      rim.addColorStop(0, "#010216");
+      rim.addColorStop(.51, "#080c38");
+      rim.addColorStop(.59, "#4475cb");
+      rim.addColorStop(.62, "#fff");
+      rim.addColorStop(.72, "#bee7ffcc");
+      rim.addColorStop(1, "#c8edff00");
+      circle(ctx, 0, 0, hole * 1.65, rim);
     }
     ctx.restore();
   }
@@ -240,119 +259,155 @@
     return c.canvas;
   }
   const cow = drawCow();
-  const names = [
-    "Kafka", ".NET", "REST API", "C#", "MS SQL", "LLM", "LIMS", "TFS",
-    "MES", "Codex", "1С ERP", "MDM", "I-LDS", "IAM", "T-SQL", "CI/CD",
-    "Сфера", "Node.js", "КИПиА", "Git", "DevSecOps", "АСУ ТП", "LM Studio", "JS",
+
+  // Names come from the experience and skills sections of the résumé.
+  // The paths are small, original pictograms in a 64 by 64 coordinate space.
+  const technologies = [
+    ["C#", "#be8aff", "M32 3 58 18V46L32 61 6 46V18Z", "M30 23C13 13 10 51 30 41 M39 21 36 42 M48 21 45 42 M34 28H51 M33 35H50"],
+    ["LIMS", "#59ffd0", "M22 5H42V11H39V27L56 52Q58 58 51 58H13Q6 58 8 52L25 27V11H22Z", "M19 38Q27 34 32 38T45 38 M26 48H27 M37 45H38"],
+    ["MS SQL", "#ff8b89", "M8 14C8 0 56 0 56 14V50C56 64 8 64 8 50Z", "M8 14C8 28 56 28 56 14 M8 26C8 40 56 40 56 26 M8 38C8 52 56 52 56 38"],
+    ["Kubernetes", "#68bdff", "M32 2 56 14 62 40 45 61 19 61 2 40 8 14Z", "M32 16A16 16 0 1 1 31.9 16 M32 10V32L49 46 M15 46 32 32 53 24 M11 24 32 32V53"],
+    ["GitLab", "#ff915c", "M3 37 12 6 21 25H43L52 6 61 37 32 59Z", "M3 37 21 25 32 59 43 25 61 37"],
+    ["Apache Kafka", "#ffc24c", "M27 6a6 6 0 1 0 .1 0 M27 44a6 6 0 1 0 .1 0 M27 21a10 10 0 1 0 .1 0 M50 13a6 6 0 1 0 .1 0 M50 38a6 6 0 1 0 .1 0", "M27 18V21 M27 41V44 M36 26 44 21 M36 36 44 42"],
+    ["REST API", "#45f5ff", "M18 10H46L61 32 46 54H18L3 32Z", "M23 24 15 32 23 40 M41 24 49 32 41 40 M36 20 28 44"],
+    [".NET", "#bd91ff", "M4 37Q19 -7 33 23T60 27V40Q45 74 31 43T4 48Z", "M9 34Q21 10 32 33T55 35"],
+    ["T-SQL", "#7effa9", "M5 10H59V54H5Z", "M5 20H59 M13 15H14 M20 15H21 M16 29 24 36 16 43 M32 43H46"],
+    ["CI/CD", "#ff84be", "M4 32C4 10 21 9 32 26 43 9 60 10 60 32S43 55 32 38C21 55 4 54 4 32Z", "M32 32C12 3 4 54 24 40 M32 32C52 61 60 10 40 24"],
+    ["1С", "#ffcb4e", "M32 3A29 29 0 1 1 31.9 3", "M14 24 23 20V44 M49 22C26 14 26 50 49 42"],
+    ["ERP", "#ff9484", "M5 21 32 5 59 21V55H5Z", "M16 55V31H48V55 M16 39H48 M16 47H48 M29 19H35"],
+    ["MES", "#6aece1", "M4 55V29L22 18V29L40 18V29H45L48 7H56L60 55Z", "M14 40H19 M28 40H33 M42 40H47"],
+    ["IAM", "#93a5ff", "M32 4 55 12V32Q55 48 32 60 9 48 9 32V12Z", "M32 21a6 6 0 1 0 .1 0 M32 33V43"],
+    ["DevOps", "#ffbc6b", "M8 29A24 24 0 0 1 48 14L56 7V28H35L42 21A14 14 0 0 0 18 29Z M56 35A24 24 0 0 1 16 50L8 57V36H29L22 43A14 14 0 0 0 46 35Z"],
+    ["UML", "#ff90dd", "M5 6H42V30H5Z M23 38H59V59H23Z", "M5 16H42 M23 47H59 M14 30V49H23 M49 38V18H42"],
+    ["C4", "#76ecff", "M32 3 58 17V46L32 61 6 46V17Z", "M6 17 32 32 58 17 M32 32V61 M19 10 45 25V53 M45 10 19 25V53"],
+    ["BPMN", "#a9f56f", "M32 6 58 32 32 58 6 32Z", "M21 32H43 M32 21V43"],
+    ["Draw.io", "#ff9452", "M22 5H42V22H22Z M3 41H23V58H3Z M41 41H61V58H41Z", "M32 22V31 M13 41V31H51V41"],
+    ["MS Visio", "#6abfff", "M24 7H58V56H24Z M3 19H38V51H3Z", "M13 26 20 44 28 26 M47 18H50 M47 29H50 M47 40H50"],
+    ["Visual Studio", "#d599ff", "M4 19 12 13 25 25 46 5 60 10V54L46 59 25 39 12 51 4 45 16 32Z", "M33 32 46 21V43Z"],
+    ["АСУ ТП", "#52efd8", "M5 8H59V47H5Z M22 48H42V56H22Z", "M11 30H19L25 18 33 39 40 25 45 30H53"],
+    ["КИПиА", "#ffc856", "M32 7A25 25 0 1 1 31.9 7", "M14 32A18 18 0 0 1 50 32 M32 34 43 23 M25 45H39"],
+    ["HLD / LLD", "#ff95b1", "M12 5H40L53 18V59H12Z", "M40 5V18H53 M22 27H43 M22 36H43 M22 45H34"],
   ];
-  function drawTech(t) {
-    const compact = w < 680 || h < 480;
-    const count = compact ? 6 : 8;
-    const size = Math.max(13, Math.min(w * .018, h * .026, 23));
-    const aspect = Math.max(flat, Math.min(1.38, h / w * .72));
-    const verticalExtent = Math.hypot(Math.sin(tilt), aspect * Math.cos(tilt));
-    const orbit = Math.min(w * .41, (h * .44 - size - 16) / verticalExtent);
-    // On short screens enter from the right, below the skip button.
-    const cowAngle = h < 480 ? -.2 : compact ? -1.85 : -Math.PI / 2;
-    // Each wave takes the outside lane as the previous one spirals inward.
-    for (let i = 0; i <= names.length; i++) {
-      const passenger = i === names.length;
-      const wave = Math.floor(i / count);
-      const duration = passenger ? .43 : compact ? .34 : .47;
-      const arrival = passenger ? .84 : .78 - (names.length / count - 1 - wave) *
-        (compact ? .17 : .21) + (i % 2) * .018;
-      const start = arrival - duration;
-      const u = (t - start) / duration;
-      if (u <= 0 || u >= 1) continue;
-      const position = (time) => {
-        const p = clamp((time - start) / duration);
-        const pull = passenger ? p ** 5 : .48 * p + .52 * p ** 3;
-        const r = orbit * (1 - pull) + (passenger ? 0 : core * pull);
-        const phase = passenger ? cowAngle : i * tau / count + .26 - wave * .22;
-        const a = phase + time * 1.65 + p ** 4 * 1.5;
-        return [r * Math.cos(a), r * Math.sin(a) * aspect];
-      };
-      const [x, y] = position(t);
-      const fade = clamp(u * 8) * clamp((1 - u) * 6);
+
+  function makeSymbol([name, color, shape, detail]) {
+    const c = layer(320);
+    c.translate(160, 128);
+    c.scale(3.2, 3.2);
+    c.save();
+    c.translate(-32, -32);
+    c.lineJoin = c.lineCap = "round";
+    const path = new Path2D(shape);
+    c.strokeStyle = "#030922";
+    c.lineWidth = 5;
+    c.stroke(path);
+    c.fillStyle = "#091435";
+    c.fill(path);
+    c.strokeStyle = color;
+    c.lineWidth = 2.8;
+    c.stroke(path);
+    if (detail) {
+      c.lineWidth = 3.5;
+      c.stroke(new Path2D(detail));
+    }
+    c.restore();
+    c.textAlign = "center";
+    c.font = "900 15px Arial, sans-serif";
+    c.lineJoin = "round";
+    c.lineWidth = 4;
+    c.strokeStyle = "#040a24";
+    c.strokeText(name, 0, 50, 93);
+    c.fillStyle = "#ffffff";
+    c.fillText(name, 0, 50, 93);
+    return c.canvas;
+  }
+  const symbols = technologies.map(makeSymbol);
+  symbols.push(cow);
+
+  // Draw distant objects first. Closing the spiral also reduces their
+  // projected size, leaving the foreground labels readable.
+  function fly(t, centerX) {
+    for (let i = 0; i < symbols.length; i++) {
+      const row = Math.floor(i / 5);
+      const lane = i % 5;
+      const p = (t - .15 - row * .091 - lane * .009) / .269;
+      if (p <= 0 || p >= 1) continue;
+      const depth = 1 - p;
+      const a = lane * tau / 5 + row * .43 + .12 + p * 1.12 + p ** 3 * 2.1;
+      const distance = .75 * depth ** 1.34;
+      const x = centerX + w * distance * Math.cos(a);
+      const y = h * distance * Math.sin(a);
+      const side = Math.min(w * .35, h * .32) * (.16 + depth) * ease(depth / .35);
+      const passenger = symbols[i] === cow;
       ctx.save();
-      ctx.rotate(tilt);
-      ctx.globalAlpha = fade;
-      let prev = [x, y];
-      for (let j = 0; j < 18; j++) {
-        ctx.beginPath();
-        ctx.moveTo(...prev);
-        prev = position(t - (j + 1) * duration * Math.min(.014, u / 18));
-        ctx.lineTo(...prev);
-        ctx.strokeStyle = `rgba(182,210,255,${(18 - j) / 23})`;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
       ctx.translate(x, y);
-      ctx.rotate(-tilt);
-      if (passenger) {
-        const side = size * 3.9 * fade;
-        ctx.rotate(-.35 + u * tau);
-        ctx.shadowColor = "#92b6ff";
-        ctx.shadowBlur = 10;
-        ctx.drawImage(cow, -side / 2, -side / 2, side, side);
-        ctx.restore();
-        continue;
-      }
-      ctx.scale(.45 + .55 * fade, .45 + .55 * fade);
-      glow(ctx, 0, 0, 18, "#7caeff");
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(0, 0, 3.2, 0, tau);
-      ctx.fill();
-      ctx.textAlign = "center";
-      ctx.font = `700 ${size}px Manrope, sans-serif`;
-      ctx.shadowColor = "#010315";
-      ctx.shadowBlur = 7;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#080d2a99";
-      ctx.strokeText(names[i], 0, -12);
-      ctx.fillText(names[i], 0, -12);
+      ctx.rotate(passenger ? -.7 + p * tau : Math.sin(i * 7 + p * 4) * .32 + p ** 5 * 1.9);
+      ctx.globalAlpha = ease(depth / .32);
+      ctx.imageSmoothingQuality = "medium";
+      ctx.drawImage(symbols[i], -side / 2, -side / 2, side, side);
       ctx.restore();
     }
   }
 
-  const title = intro.querySelector(".galaxy-title");
+  // Back away from the vortex until it becomes the O in BEYOND CV.
+  function wordmark(t, closing, x, r) {
+    ctx.save();
+    ctx.translate(x, 0);
+    const zoom = 1 + (1 - closing) ** 2 * 13;
+    ctx.scale(zoom * r, zoom * r);
+    ctx.globalAlpha = ease((t - .744) / .064);
+    const metal = ctx.createLinearGradient(0, -1, 0, 1);
+    metal.addColorStop(0, "#a9f4ff");
+    metal.addColorStop(.33, "#4eb7ff");
+    metal.addColorStop(.69, "#3061dc");
+    metal.addColorStop(1, "#202b85");
+    ctx.fillStyle = metal;
+    ctx.font = "900 2.65px Arial, sans-serif";
+    ctx.textBaseline = "alphabetic";
+    ctx.shadowColor = "#6dbfff";
+    ctx.shadowBlur = r * .42;
+    ctx.textAlign = "right";
+    ctx.fillText("BEY", -1.03, .94);
+    ctx.textAlign = "left";
+    ctx.fillText("ND CV", 1.04, .94);
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = ease((closing - .35) / .65);
+    circle(ctx, 0, 0, 1, metal);
+    ctx.rotate(t * 3);
+    const arm = new Path2D("M0 0C-.08 -.62 .59 -.93 .78 -.48C.42 -.66 .13 -.25 .12 0Z");
+    ctx.fillStyle = "#ecfaff";
+    for (let i = 0; i < 6; i++) {
+      ctx.fill(arm);
+      ctx.rotate(tau / 6);
+    }
+    circle(ctx, 0, 0, .13, "#fff");
+    ctx.restore();
+  }
+
   const start = performance.now();
   let samples = 0;
   let sampleStart;
   function paint(now) {
-    const t = clamp((now - start) / 3800);
+    const t = clamp((now - start) / duration);
     if (t >= 1 || !intro.isConnected) return finish();
-    // Drop the resolution once if the first few frames are slow.
     if (++samples === 2) sampleStart = now;
     if (samples === 8 && now - sampleStart > 200 && canvas.width * canvas.height > 750000) {
       pixelBudget = 750000;
       resize();
     }
-    const pull = clamp((t - .59) / .41) ** 3;
-    const zoom = clamp((t - .83) / .17) ** 3;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     ctx.translate(w / 2, h / 2);
-    drawSky(t, zoom);
-    ctx.translate(0, -h * .04 * (1 - zoom));
-    const scale = .94 + .12 * t + zoom * Math.hypot(w, h) / core * .6;
-    ctx.scale(scale, scale);
-    drawSpiral(t, pull);
-    drawHole(t);
-    drawTech(t);
-    if (zoom > 0) {
-      ctx.globalCompositeOperation = "destination-out";
-      const edge = core * Math.min(.95, zoom * 6);
-      const opening = ctx.createRadialGradient(0, 0, edge * .75, 0, 0, edge);
-      opening.addColorStop(0, "#000");
-      opening.addColorStop(1, "transparent");
-      ctx.fillStyle = opening;
-      ctx.fillRect(-edge, -edge, edge * 2, edge * 2);
-      ctx.globalCompositeOperation = "source-over";
-    }
-    title.style.setProperty("--progress", Math.min(1, t / .86));
-    title.style.opacity = 1 - clamp((t - .86) / .05);
-    intro.style.opacity = 1 - clamp((t - .93) / .07);
+    sky(t);
+    if (t < .19) pearl(t);
+    if (!vortex && samples > 1) vortex = makeVortex();
+    const closing = ease((t - .738) / .105);
+    const r = Math.min(w * .049, h * .12);
+    const x = -r * 1.72;
+    tunnel(t, closing, x, r);
+    if (closing > 0) wordmark(t, closing, x, r);
+    if (t < .83) fly(t, x * closing);
+    flare(Math.max(0, 1 - Math.abs(t - .162) / .052));
+    if (t > .86) flare(.32 * ease(1 - Math.abs(t - .91) / .052));
+    intro.style.opacity = 1 - ease((t - .94) / .06);
     frame = requestAnimationFrame(paint);
   }
   paint(start);
