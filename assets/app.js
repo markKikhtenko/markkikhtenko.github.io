@@ -18,7 +18,7 @@ function detail(c, printing = false) {
     html += `<div class="detail-metrics">${c.metrics.map(([v, l]) => `<div class="detail-metric"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("")}</div>`;
   html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Что конкретно делал</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if (c.diagram)
-    html += `<div class="detail-section"><${heading}>Концептуальная схема</${heading}><div class="schematic" role="group" aria-label="Упрощенная схема взаимодействия">${c.diagram.map(([v, t]) => (t === "link" ? `<div class="connector"><b>↔</b>${esc(v)}</div>` : `<div class="node ${t === "core" ? "core" : ""}">${esc(v)}</div>`)).join("")}</div></div>`;
+    html += `<div class="detail-section"><${heading}>Концептуальная схема</${heading}><div class="schematic" role="group" aria-label="Упрощенная схема взаимодействия">${c.diagram.map(([v, t]) => (t === "link" ? `<div class="connector"><span class="connector-label">${esc(v)}</span><span class="connector-track" aria-hidden="true"></span></div>` : `<div class="node ${t === "core" ? "core" : ""}">${esc(v)}</div>`)).join("")}</div></div>`;
   if (c.extra)
     html += `<div class="detail-section"><${heading}>Охват</${heading}><p>${esc(c.extra)}</p></div>`;
   html += `<div class="detail-section outcome"><${heading}>Результат</${heading}><p>${esc(c.result)}</p></div>`;

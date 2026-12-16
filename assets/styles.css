@@ -738,11 +738,6 @@ dialog::backdrop {
   text-align: center;
   min-width: 35px;
 }
-.connector b {
-  display: block;
-  font-size: 16px;
-  color: var(--muted);
-}
 .source-links {
   display: flex;
   gap: 8px;
@@ -2223,7 +2218,7 @@ dialog::backdrop {
   }
   .group.highlight::before { opacity: 1; }
   .group-header h3:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .node, .connector, .connector b {
+  .node, .connector {
     transition: color .3s, box-shadow .35s, text-shadow .3s, border-color .3s;
   }
   .node:hover, .node:has(+ .connector:hover), .connector:hover + .node {
@@ -2234,7 +2229,6 @@ dialog::backdrop {
     color: #eff5ff;
     text-shadow: 0 0 9px #88abff;
   }
-  .connector b { color: inherit; }
   .dialog-open { overflow: hidden; }
 
   .dialogbar .iconbtn { flex: none; }
@@ -2243,7 +2237,6 @@ dialog::backdrop {
   @media (max-width: 760px) {
     .schematic { flex-direction: column; }
     .node { width: 100%; }
-    .connector b { transform: rotate(90deg); }
   }
   @media (max-width: 960px), (pointer: coarse) {
     .signal, .ambient::before, .ambient::after { animation: none; }
@@ -2571,5 +2564,85 @@ dialog::backdrop {
   .enter {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* Architecture diagrams: compact, bidirectional vector-style connectors. */
+@media screen {
+  .schematic {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .schematic > .node {
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    overflow-wrap: anywhere;
+  }
+  .schematic > .connector {
+    flex: 0 1 116px;
+    min-width: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #a3afd4;
+  }
+  .connector-label {
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .connector-track {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 12px;
+    color: inherit;
+    flex: none;
+    background: linear-gradient(currentColor, currentColor) center / calc(100% - 6px) 1px no-repeat;
+  }
+  .connector-track::before,
+  .connector-track::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+  }
+  .connector-track::before {
+    left: 3px;
+    transform: translateY(-50%) rotate(-135deg);
+  }
+  .connector-track::after {
+    right: 3px;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  @media (max-width: 760px) {
+    .schematic { gap: 9px; }
+    .schematic > .node { flex: 0 0 auto; width: 100%; }
+    .schematic > .connector {
+      flex: 0 0 auto;
+      flex-direction: row;
+      min-width: 0;
+      min-height: 34px;
+      gap: 10px;
+      max-width: 100%;
+      font-size: 11px;
+    }
+    .connector-track {
+      order: -1;
+      width: 30px;
+      transform: rotate(90deg);
+    }
+    .connector-label { text-align: left; }
   }
 }
