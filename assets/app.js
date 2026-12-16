@@ -316,7 +316,11 @@ document.addEventListener("click", (e) => {
   const f = e.target.closest("[data-filter]");
   if (f) changeFilter(f.dataset.filter);
   const o = e.target.closest("[data-open]");
-  if (o) openCase(o.dataset.open);
+  if (o) {
+    // The featured card and its native keyboard-accessible arrow open the same case.
+    if (o.matches(".hero-art")) o.querySelector(".art-link")?.focus({ preventScroll: true });
+    openCase(o.dataset.open);
+  }
   if (e.target.closest("#copyCase")) {
     const c = cases.find((x) => x.id === activeCase);
     if (c)

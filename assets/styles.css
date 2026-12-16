@@ -1464,11 +1464,11 @@ dialog::backdrop {
     width: 23px;
     transition: transform .35s var(--ease);
   }
-  .art-link:hover {
+  .hero-art:hover .art-link, .art-link:focus-visible {
     box-shadow: 0 0 28px #869aff4d;
     background-color: #a6b0ff38;
   }
-  .art-link:hover svg {
+  .hero-art:hover .art-link svg, .art-link:focus-visible svg {
     transform: translate(2px,-2px);
   }
   .metrics {
@@ -3418,3 +3418,10 @@ dialog::backdrop {
 }
 .orientation-cow img { display: block; width: 100%; height: 100%; object-fit: contain; }
 @media print, (prefers-reduced-motion: reduce) { .orientation-cow { display: none !important; } }
+
+/* The featured architecture case is a single click target. */
+.hero-art[data-open] { cursor: pointer; }
+.hero-art .art-link::after { content: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-art:hover .art-link svg, .art-link:focus-visible svg { transform: none; }
+}
