@@ -65,11 +65,32 @@ function renderIndustries(industries, heading) {
   };
   return `<div class="detail-section"><${heading}>Отраслевой опыт</${heading}><div class="engineering-industries">${industries.map(([icon, name]) => `<div class="engineering-industry"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${icons[icon] || ""}</svg><strong>${esc(name)}</strong></div>`).join("")}</div></div>`;
 }
+function renderNppIllustration() {
+  return `<div class="npp-illustration" aria-hidden="true"><svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <g fill="#10283e" stroke="#52b9da" stroke-width="1.5">
+      <path d="M66 46 Q76 83 48 137 H154 Q126 83 136 46Z"/><ellipse cx="101" cy="46" rx="35" ry="5"/>
+      <path d="M184 66 Q192 98 170 137 H259 Q237 98 245 66Z"/><ellipse cx="214.5" cy="66" rx="30.5" ry="4"/>
+      <path d="M125 137 V109 A38 38 0 0 1 201 109 V137Z"/>
+      <path d="M29 137V110H100V137M218 137V111H303V137"/>
+      <path d="M36 110L42 61L48 110M38 94H46M39 78H45" fill="none"/>
+    </g>
+    <g fill="none" stroke="#63dbff" opacity=".8"><path d="M70 68Q101 62 132 68M187 85Q214 80 242 85"/><g transform="translate(163 108)"><ellipse rx="15" ry="5"/><ellipse rx="15" ry="5" transform="rotate(60)"/><ellipse rx="15" ry="5" transform="rotate(120)"/><circle r="2" fill="#63dbff"/></g></g>
+    <g class="npp-windows" fill="#68d9f7"><path d="M39 120h9v5h-9zM54 120h9v5h-9zM69 120h9v5h-9zM229 121h8v6h-8zM242 121h8v6h-8zM255 121h8v6h-8zM268 121h8v6h-8zM281 121h8v6h-8z"/></g>
+    <circle class="npp-beacon" cx="42" cy="59" r="2.5" fill="#ff525e"/>
+    <g fill="#9bbbd1"><ellipse class="npp-steam npp-steam-a" cx="100" cy="32" rx="13" ry="7"/><ellipse class="npp-steam npp-steam-b" cx="106" cy="37" rx="17" ry="8"/><ellipse class="npp-steam npp-steam-c" cx="215" cy="55" rx="11" ry="6"/></g>
+    <path d="M12 138H348" stroke="#52b9da" opacity=".6"/><path d="M40 146h50m15 4h61m52-4h54m12 6h31" stroke="#52b9da" opacity=".18"/>
+  </svg></div>`;
+}
+function renderPersonalRecognition(model, heading) {
+  const trophy = '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v14a10 10 0 0 1-20 0V6ZM14 10H6v5a9 9 0 0 0 9 9m19-14h8v5a9 9 0 0 1-9 9M24 30v10m-9 2h18m-15-2h12"/></svg>';
+  return `<section class="detail-section case-recognition personal-recognition"><div class="recognition-header">${trophy}<div><div class="recognition-kicker">Профессиональное признание</div><${heading}>${esc(model.title)}</${heading}><p>${esc(model.description)}</p></div></div></section>`;
+}
 function detail(c, printing = false) {
   let html = "";
   const heading = printing ? "h4" : "h3";
   if (!printing)
     html += `<div class="eyebrow">${esc(c.type)}</div><h2 id="dialogTitle">${esc(c.title)}</h2><p>${esc(c.summary)}</p>`;
+  if (c.illustration === "npp" && !printing) html += renderNppIllustration();
   if (c.metrics)
     html += `<div class="detail-metrics${c.metrics.length === 4 ? " detail-metrics-four" : ""}">${c.metrics.map(([v, l]) => `<div class="detail-metric"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("")}</div>`;
   html += `<div class="detail-section"><${heading}>Контекст</${heading}><p>${esc(c.context)}</p></div><div class="detail-section"><${heading}>Моя роль</${heading}><p>${esc(c.role)}</p></div><div class="detail-section"><${heading}>Что конкретно делал</${heading}><ul>${c.work.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
@@ -88,6 +109,7 @@ function detail(c, printing = false) {
     html += `<div class="detail-section"><${heading}>Охват</${heading}><p>${esc(c.extra)}</p></div>`;
   html += `<div class="detail-section outcome"><${heading}>Результат</${heading}><p>${esc(c.result)}</p></div>`;
   if (c.recognition) html += renderRecognition(c.recognition, c.sources, heading);
+  if (c.personalRecognition) html += renderPersonalRecognition(c.personalRecognition, heading);
   if (c.sources && !c.recognition)
     html += `<div class="detail-section"><${heading}>Публичные источники</${heading}><div class="source-links">${c.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div></div>`;
   if (c.note) html += `<p class="detail-note">${esc(c.note)}</p>`;

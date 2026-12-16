@@ -3111,3 +3111,36 @@ dialog::backdrop {
   .engineering-node > span, .engineering-connector, .engineering-industry svg { color: #555; }
   .engineering-industry { color: #222; border-color: #999; }
 }
+
+/* Case 05.01: small decorative, non-technical nuclear plant illustration. */
+.npp-illustration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0a1427;
+  padding: 10px 16px;
+  margin: 18px 0;
+}
+.npp-illustration svg { display: block; width: 100%; max-width: 440px; height: auto; }
+.npp-windows { filter: drop-shadow(0 0 3px #68d9f7); }
+.npp-beacon { filter: drop-shadow(0 0 3px #ff525e); animation: npp-beacon 2.4s ease-in-out infinite; }
+.npp-steam { opacity: .18; animation: npp-steam 4s linear infinite; }
+.npp-steam-a { animation-delay: -1s; }
+.npp-steam-b { animation-duration: 5s; animation-delay: -3s; }
+.npp-steam-c { animation-duration: 3.7s; animation-delay: -2s; }
+@keyframes npp-beacon { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes npp-steam {
+  0% { transform: translate(0, 7px); opacity: 0; }
+  35% { opacity: .27; }
+  100% { transform: translate(15px, -28px); opacity: 0; }
+}
+.personal-recognition .recognition-header { margin-bottom: 0; }
+.personal-recognition .recognition-header p { margin: 0; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .npp-illustration .npp-steam, .npp-illustration .npp-beacon { animation: none; }
+}
+@media print {
+  .npp-illustration { display: none; }
+}
