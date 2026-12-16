@@ -40,6 +40,7 @@
   }
 
   function cancel() {
+    stopFlyby();
     generation++;
     active.forEach(a => a.cancel());
     active = [];
@@ -238,6 +239,95 @@
     stopPolling();
     startPolling();
   }
+
+  // A single playful flyby after one minute of visible browsing.
+  // Time in background tabs does not count, and the surprise never repeats
+  // on the same page or interrupts a dialog or responsive reassembly.
+  let flight = null;
+  let flightAnimation = null;
+  let flightTimer = 0;
+  let flightStartedAt = null;
+  let flightRemaining = 60000;
+  let flightDone = false;
+  let printing = false;
+
+  function stopFlyby() {
+    flightAnimation?.cancel();
+    flightAnimation = null;
+    flight?.remove();
+    flight = null;
+  }
+  function pauseFlybyClock() {
+    clearTimeout(flightTimer);
+    flightTimer = 0;
+    if (flightStartedAt !== null) {
+      flightRemaining = Math.max(0, flightRemaining - (performance.now() - flightStartedAt));
+      flightStartedAt = null;
+    }
+  }
+  function flyby() {
+    flightTimer = 0;
+    pauseFlybyClock();
+    if (flightDone || printing || document.hidden || motion.matches) return;
+    if (!allowed() || pending || active.length) {
+      flightTimer = setTimeout(flyby, 1000);
+      return;
+    }
+    if (flightRemaining > 0) {
+      resumeFlybyClock();
+      return;
+    }
+    flightDone = true;
+    const sprite = document.createElement("img");
+    sprite.src = "assets/cow.svg";
+    sprite.alt = "";
+    sprite.draggable = false;
+    const wrapper = document.createElement("div");
+    wrapper.className = "orientation-cow cow-flyby";
+    wrapper.setAttribute("aria-hidden", "true");
+    const side = clamp(innerWidth * .065, 54, 86);
+    const y = clamp(innerHeight * .30, 78, Math.max(78, innerHeight - side - 24));
+    wrapper.style.cssText = "left:0;top:" + y + "px;width:" + side + "px;height:" + side + "px";
+    wrapper.append(sprite);
+    document.body.append(wrapper);
+    flight = wrapper;
+    const start = -side - 24;
+    const end = innerWidth + side + 24;
+    const distance = end - start;
+    const pose = (p, dy, angle) => "translate3d(" + (start + distance * p) + "px," + dy + "px,0) rotate(" + angle + "deg)";
+    const animation = wrapper.animate([
+      { transform: pose(0, 34, -12), offset: 0 },
+      { transform: pose(.24, -16, -7), offset: .24 },
+      { transform: pose(.52, 4, 9), offset: .52 },
+      { transform: pose(.78, -21, -8), offset: .78 },
+      { transform: pose(1, -3, 5), offset: 1 },
+    ], { duration: 3100, easing: "linear", fill: "both" });
+    flightAnimation = animation;
+    animation.onfinish = () => {
+      if (flightAnimation === animation) stopFlyby();
+    };
+  }
+  function resumeFlybyClock() {
+    if (flightDone || flightTimer || printing || document.hidden || motion.matches) return;
+    flightStartedAt = performance.now();
+    flightTimer = setTimeout(flyby, Math.max(0, flightRemaining));
+  }
+  function syncFlybyClock() {
+    if (printing || document.hidden || motion.matches) {
+      pauseFlybyClock();
+      stopFlyby();
+    } else resumeFlybyClock();
+  }
+  // Start loading the existing tiny sprite before it is needed.
+  const flybySprite = new Image();
+  flybySprite.src = "assets/cow.svg";
+  document.addEventListener("visibilitychange", syncFlybyClock);
+  motion.addEventListener("change", syncFlybyClock);
+  addEventListener("pagehide", pauseFlybyClock);
+  addEventListener("pageshow", syncFlybyClock);
+  addEventListener("beforeprint", () => { printing = true; syncFlybyClock(); });
+  addEventListener("afterprint", () => { printing = false; syncFlybyClock(); });
+  resumeFlybyClock();
 
   remember();
   startPolling();
