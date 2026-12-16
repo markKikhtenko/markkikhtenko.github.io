@@ -3426,3 +3426,88 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .hero-art:hover .art-link svg, .art-link:focus-visible svg { transform: none; }
 }
+
+
+/* Visual Refinement — screen-only editorial rhythm, without changing case data. */
+.case-full-summary, .case-full-tags { display: none; }
+@media screen {
+  .hero { padding-bottom: clamp(48px, 7vw, 88px); }
+  .hero .intro { max-width: 46ch; line-height: 1.75; }
+  .metrics {
+    border: 0; border-radius: 0; background: transparent;
+    margin-bottom: clamp(64px, 8vw, 104px); overflow: visible;
+  }
+  .metric { padding-block: 12px 18px; min-height: 0; gap: 10px; }
+  .metric small { font-size: 10px; }
+  .metric svg { width: 18px; height: 18px; filter: none; }
+  .metric strong { text-shadow: 0 0 18px #a897ff32; }
+  .metric span { max-width: 26ch; font-size: 13px; }
+  .award { margin-bottom: clamp(88px, 10vw, 140px); padding: clamp(24px, 3vw, 38px); }
+  .award h2 { font-size: clamp(24px, 2.6vw, 34px); max-width: 30ch; }
+  .award p { max-width: 64ch; line-height: 1.65; }
+  .award-actions { gap: 10px 18px; margin-top: 20px; align-items: center; }
+  .award-actions > a.button { border-color: transparent; background: transparent; padding-inline: 3px; box-shadow: none; }
+  .section { margin-bottom: clamp(88px, 10vw, 144px); }
+  .sectionhead { margin-bottom: clamp(26px, 3vw, 42px); }
+  .sectionhead h2 { font-size: clamp(31px, 4vw, 51px); line-height: 1.12; }
+  .filters { border-bottom-color: #a7b4ff19; margin-bottom: 38px; padding-bottom: 20px; gap: 9px; }
+  .group { margin-bottom: clamp(40px, 5vw, 70px); }
+  .group-header { gap: 16px; margin-bottom: 20px; }
+  .group-index { background: none; border-color: transparent; width: 32px; border-radius: 0; justify-items: start; color: #aab4d6; }
+  .group-header h3 { font-size: clamp(23px, 2.5vw, 30px); line-height: 1.18; }
+  .group-header p { color: #b0b8d0; line-height: 1.55; }
+  .cards { gap: 20px; }
+  .cards > .case, .cards > .case.feature { flex: 1 1 calc((100% - 20px) / 2); min-height: 0; }
+  .group[data-group="indusoft-pm"] .cards > .case.feature { flex-basis: 100%; }
+  .case-inner { padding: clamp(22px, 2.5vw, 32px); }
+  .case-top { margin-bottom: 18px; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+  .case-type { padding: 0; border: 0; background: none; font-size: 11px; color: #aeb8d8; }
+  .case-type.gold { background: none; border: 0; color: #e8c994; }
+  .case h3, .case.feature h3 { font-size: clamp(21px, 2.1vw, 28px); line-height: 1.22; margin-bottom: 12px; max-width: 37ch; }
+  .case .case-preview-summary { font-size: 14px; line-height: 1.7; max-width: 62ch; }
+  .case-preview-tags, .skill .tags { gap: 5px 10px; margin-top: 16px; }
+  .case-preview-tags .tag, .skill .tag {
+    display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; border-radius: 0; font-size: 11px; color: #aeb8d3;
+  }
+  .case-preview-tags .tag:not(:first-child)::before, .skill .tag:not(:first-child)::before {
+    content: ""; width: 3px; height: 3px; flex: none; border-radius: 50%; background: #7d89af;
+  }
+  .case-bottom { padding-top: 25px; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .case-metric { font-size: 12px; line-height: 1.5; max-width: 38ch; }
+  .case-bottom .open-case { margin-left: auto; }
+  .skills { gap: 20px; }
+  .skill { padding: clamp(22px, 2.5vw, 32px); background: linear-gradient(145deg, #151926a0, #11141e); }
+  .skill h3 { font-size: clamp(21px, 2vw, 24px); margin: 12px 0; }
+  .skill p { max-width: 44ch; line-height: 1.7; }
+  .case-technology-list .tags { margin-top: 12px; }
+}
+@media screen and (min-width: 1101px) {
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 860px) {
+  .cards { gap: 14px; }
+  .cards > .case, .cards > .case.feature { flex-basis: 100%; }
+  .section, .award { margin-bottom: 76px; }
+  .group { margin-bottom: 42px; }
+  .group-header { gap: 10px; flex-wrap: wrap; }
+  .group-index { width: 27px; flex-shrink: 0; }
+  .group-header .period { margin-left: 37px; }
+  .metric { padding-inline: clamp(12px, 3vw, 24px); }
+  .case-inner { padding: 22px; }
+}
+@media screen and (max-width: 480px) {
+  .section, .award { margin-bottom: 60px; }
+  .metrics { margin-bottom: 54px; }
+  .sectionhead { margin-bottom: 22px; }
+  .filters { margin-bottom: 28px; }
+  .group { margin-bottom: 34px; }
+  .case-inner, .skill { padding: 19px; }
+  .case-bottom { padding-top: 20px; }
+  .case-bottom .open-case { margin-left: 0; }
+  .skills { gap: 14px; }
+}
+@media print {
+  .case-preview-summary, .case-preview-tags { display: none !important; }
+  .case-full-summary { display: block; }
+  .case-full-tags { display: flex; }
+}

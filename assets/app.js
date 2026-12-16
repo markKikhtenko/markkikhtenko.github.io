@@ -132,6 +132,7 @@ function detail(c, printing = false) {
   if (c.personalRecognition) html += renderPersonalRecognition(c.personalRecognition, heading);
   if (c.sources && !c.recognition)
     html += `<div class="detail-section"><${heading}>Публичные источники</${heading}><div class="source-links">${c.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div></div>`;
+  if (c.tags?.length && !printing) html += `<div class="detail-section case-technology-list"><${heading}>Технологии и практики</${heading}><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div></div>`;
   if (c.note) html += `<p class="detail-note">${esc(c.note)}</p>`;
   return html;
 }
@@ -143,7 +144,7 @@ function render() {
           .filter((c) => c.group === g.id)
           .map(
             (c) =>
-              `<article id="case-${c.id}" class="case ${c.cat.includes("architecture") ? "architecture-case" : ""} ${c.feature ? "feature" : ""}" data-id="${c.id}"><div class="case-inner"><div class="case-top"><span class="index">CASE ${c.num}</span><span class="case-type ${c.id === "balakovo" ? "gold" : ""}">${esc(c.type)}</span></div><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="case-bottom"><span class="case-metric">${esc(c.metric)}</span><button class="open-case" data-open="${c.id}" aria-label="Подробнее о кейсе ${esc(c.title)}">Подробнее ${arrow}</button></div></div><div class="case-detail-print">${detail(c, true)}</div></article>`,
+              `<article id="case-${c.id}" class="case ${c.cat.includes("architecture") ? "architecture-case" : ""} ${c.feature ? "feature" : ""}" data-id="${c.id}"><div class="case-inner"><div class="case-top"><span class="index">CASE ${c.num}</span><span class="case-type ${c.id === "balakovo" ? "gold" : ""}">${esc(c.type)}</span></div><h3>${esc(c.title)}</h3><p class="case-preview-summary">${esc(c.cardSummary || c.summary)}</p><p class="case-full-summary">${esc(c.summary)}</p><div class="tags case-preview-tags">${(c.cardTags || c.tags.slice(0, 3)).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="tags case-full-tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="case-bottom"><span class="case-metric">${esc(c.metric)}</span><button class="open-case" data-open="${c.id}" aria-label="Подробнее о кейсе ${esc(c.title)}">Подробнее ${arrow}</button></div></div><div class="case-detail-print">${detail(c, true)}</div></article>`,
           )
           .join("")}</div></section>`,
     )
