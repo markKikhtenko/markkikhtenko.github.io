@@ -127,41 +127,38 @@
     ctx.globalAlpha = 1;
   }
 
-  function pearl(t) {
-    ctx.save();
-    ctx.globalAlpha = ease(t / .055) * (1 - ease((t - .145) / .04));
-    const r = unit * (.228 + .03 * ease(t / .14));
-    ctx.scale(r, r);
-    glow(ctx, 0, 0, 1.35, "#92c4ffab");
-    const glass = ctx.createRadialGradient(-.2, -.37, .1, 0, 0, 1);
-    glass.addColorStop(0, "#ffffff");
-    glass.addColorStop(.54, "#eef6ff");
-    glass.addColorStop(.87, "#aec5ea");
-    glass.addColorStop(.97, "#7697cc");
-    glass.addColorStop(1, "#e3fbff");
-    circle(ctx, 0, 0, 1, glass);
-    // The portfolio's isometric cube.
-    ctx.scale(1 / 44, 1 / 44);
-    ctx.translate(-40, -40);
-    const blue = ctx.createLinearGradient(0, 14, 0, 66);
-    blue.addColorStop(0, "#2888dd");
-    blue.addColorStop(1, "#091653");
-    ctx.strokeStyle = blue;
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 4;
-    ctx.stroke(new Path2D("M40 14 63 27 63 53 40 66 17 53 17 27ZM17 27 40 40 63 27M40 40V66"));
-    circle(ctx, 40, 40, 5, "#294598");
-    ctx.restore();
-  }
-
-  function flare(power) {
-    if (power <= 0) return;
+  const ignition = .06;
+  function starburst(t, wave) {
+    const charge = ease(t / ignition);
+    const flash = ease((t - ignition + .012) / .025) * (1 - ease((t - ignition - .013) / .08));
+    const light = .12 + .36 * charge + .52 * flash;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = power;
-    glow(ctx, 0, 0, unit * .63, "#c8edff");
-    ctx.scale(1, .035);
-    glow(ctx, 0, 0, w * .53, "#3d8cff");
+    ctx.globalAlpha = 1 - ease((t - .12) / .055);
+    glow(ctx, 0, 0, unit * .32 * light, "#4e80ffad");
+    glow(ctx, 0, 0, unit * .115 * light, "#beeaff");
+    glow(ctx, 0, 0, unit * .052 * light, "#ffffff");
+    circle(ctx, 0, 0, unit * (.002 + .005 * charge + .015 * flash), "#fff");
+    // Narrow diffraction rays around the source, over the moving dust.
+    ctx.save();
+    ctx.scale(1, .026);
+    glow(ctx, 0, 0, unit * .51 * light, "#88caff");
+    ctx.restore();
+    ctx.scale(.07, 1);
+    glow(ctx, 0, 0, unit * .12 * light, "#76acffab");
+    ctx.restore();
+
+    if (wave <= 0 || wave >= 1) return;
+    const r = unit * .25 * wave;
+    const edge = ctx.createRadialGradient(0, 0, r * .65, 0, 0, r * 1.1);
+    edge.addColorStop(0, "#376bff00");
+    edge.addColorStop(.71, "#427cff55");
+    edge.addColorStop(.78, "#c4efffcc");
+    edge.addColorStop(1, "#65acff00");
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = (1 - wave) * .75;
+    circle(ctx, 0, 0, r * 1.1, edge);
     ctx.restore();
   }
 
@@ -170,11 +167,13 @@
     a: random() * tau, d: random(), s: random(),
   }));
   function tunnel(t, reveal, hole) {
-    const burst = ease((t - .126) / .1);
-    if (!burst) return;
+    const wave = 1 - (1 - clamp((t - ignition) / .095)) ** 2;
+    if (t < .175) starburst(t, wave);
+    if (!wave) return;
+    const burst = ease((t - .103) / .115);
     ctx.save();
     const radius = (unit * .24 + Math.hypot(w, h) * .68 * burst) * (1 + reveal);
-    ctx.globalAlpha = ease((t - .126) / .04);
+    ctx.globalAlpha = ease((t - .103) / .055);
     ctx.rotate(t * 3.1);
     ctx.drawImage(vortex, -radius, -radius, 2 * radius, 2 * radius);
     ctx.globalCompositeOperation = "lighter";
@@ -182,14 +181,25 @@
     ctx.globalAlpha *= .36;
     ctx.drawImage(vortex, -.8 * radius, -.8 * radius, 1.6 * radius, 1.6 * radius);
     ctx.globalAlpha = 1;
-    const ring = unit * .25;
+    // The same particles travel out from the star and then join the spiral.
+    const ring = unit * .25 * wave;
     for (const { a, d, s } of dust) {
       const f = (d + 2 - t * .84) % 1;
-      const r = (1 - burst) * ring * (.93 + .14 * d) + burst * radius * f ** 2 * .7;
+      const speed = .48 + d * .55 + s ** 4 * .42;
+      const r = (1 - burst) * ring * speed + burst * radius * f ** 2 * .7;
       const angle = a + t * 2 + 3 / (.4 + f);
-      ctx.globalAlpha = (.22 + .7 * s) * (1 - reveal);
+      const x = r * Math.cos(angle), y = r * Math.sin(angle);
+      ctx.globalAlpha = (.22 + .7 * s) * (1 - reveal) * ease(wave * 2.5);
+      if (wave < 1 && s > .62) {
+        const tail = 1 - .38 * (1 - wave);
+        ctx.beginPath();
+        ctx.moveTo(x * tail, y * tail);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = s > .87 ? "#bdeaff" : "#6f8aff";
+        ctx.stroke();
+      }
       ctx.fillStyle = "#effbff";
-      ctx.fillRect(r * Math.cos(angle), r * Math.sin(angle), 1 + s * 1.4, 1 + s * 1.4);
+      ctx.fillRect(x, y, 1 + s * 1.4, 1 + s * 1.4);
     }
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = burst;
@@ -381,13 +391,11 @@
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     ctx.translate(w / 2, h / 2);
     sky(t);
-    if (t < .19) pearl(t);
-    if (!vortex && (samples > 1 || t >= .126)) vortex = makeVortex();
+    if (!vortex && (samples > 1 || t >= ignition)) vortex = makeVortex();
     const reveal = ease((t - .77) / .23);
     const hole = unit * .068 * ease((t - .2) / .05) + Math.hypot(w, h) * reveal * .75;
     tunnel(t, reveal, hole);
     if (t < .83) fly(t);
-    flare(Math.max(0, 1 - Math.abs(t - .162) / .052));
     if (reveal > 0) revealPage(reveal, hole);
     frame = requestAnimationFrame(paint);
   }
