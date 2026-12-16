@@ -3408,3 +3408,16 @@ dialog::backdrop {
 @media print {
   .footer-stack { display: none; }
 }
+
+
+/* The same little passenger from the galaxy intro helps settle the final tile. */
+.orientation-cow {
+  position: fixed;
+  z-index: 105;
+  pointer-events: none;
+  user-select: none;
+  contain: layout style;
+  filter: drop-shadow(0 3px 5px #0009);
+}
+.orientation-cow img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media print, (prefers-reduced-motion: reduce) { .orientation-cow { display: none !important; } }

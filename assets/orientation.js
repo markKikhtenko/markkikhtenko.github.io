@@ -1,0 +1,189 @@
+// Animate the existing portfolio tiles when the viewport changes orientation.
+// Keep normal responsive layout in charge; animations never change document flow.
+(() => {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const selector = ".metric, .case, .skill, .stage, .hero-art";
+  const orientation = () => innerWidth > innerHeight ? "landscape" : "portrait";
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  let mode = orientation();
+  let snapshot = new Map();
+  let frame = 0;
+  let active = [];
+  let cow = null;
+  let generation = 0;
+  let pending = null;
+  let size = { w: innerWidth, h: innerHeight };
+
+  function readTiles() {
+    const result = new Map();
+    for (const el of document.querySelectorAll(selector)) {
+      if (!el.getClientRects().length || el.closest("[hidden], .hidden")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0)
+        result.set(el, { x: r.left, y: r.top, w: r.width, h: r.height });
+    }
+    return result;
+  }
+
+  function cancel() {
+    generation++;
+    active.forEach(a => a.cancel());
+    active = [];
+    cow?.remove();
+    cow = null;
+  }
+  function remember() {
+    if (!active.length && !pending && !document.hidden) snapshot = readTiles();
+  }
+  function allowed() {
+    return !motion.matches && !document.hidden && !document.querySelector("dialog[open], .galaxy:not([hidden])") && typeof Element.prototype.animate === "function";
+  }
+  function visible(r) {
+    return r.x < innerWidth - 8 && r.x + r.w > 8 &&
+      r.y < innerHeight - 22 && r.y + r.h > 72;
+  }
+  function offset(old, r, i) {
+    return old ? {
+      x: clamp(old.x - r.x, -innerWidth * .42, innerWidth * .42),
+      y: clamp(old.y - r.y, -innerHeight * .42, innerHeight * .42),
+      sx: clamp(old.w / r.w, .72, 1.28),
+      sy: clamp(old.h / r.h, .72, 1.28),
+    } : { x: i % 2 ? 26 : -26, y: 22, sx: .96, sy: .96 };
+  }
+  function transform(x, y, sx = 1, sy = 1) {
+    return "translate(" + x + "px," + y + "px) scale(" + sx + "," + sy + ")";
+  }
+  function animate(el, frames, options) {
+    const a = el.animate(frames, { fill: "both", ...options });
+    active.push(a);
+    return a;
+  }
+
+  function rebuild(before) {
+    const after = readTiles();
+    snapshot = after;
+    if (!allowed()) return;
+    let tiles = [...after].filter(([el, r]) => visible(r) && !el.classList.contains("waiting"));
+    const grid = tiles.filter(([el]) => !el.matches(".hero-art"));
+    if (grid.length >= 2) tiles = grid;
+    if (!tiles.length) return;
+    tiles.sort((a, b) => a[1].y - b[1].y || a[1].x - b[1].x);
+    tiles = tiles.slice(0, 8);
+
+    // Choose a reachable block with enough space for the cow to approach.
+    const room = r => Math.max(r.x, innerWidth - r.x - r.w);
+    const candidates = tiles.filter(([, r]) => r.y >= 72 && r.y + r.h <= innerHeight + 12 && room(r) >= 92);
+    const last = candidates.at(-1) || tiles.reduce((a, b) => room(b[1]) >= room(a[1]) ? b : a);
+    const [target, r] = last;
+    const left = r.x >= innerWidth - r.x - r.w;
+    const dir = left ? 1 : -1;
+    const available = room(r);
+    const cowSize = clamp(Math.min(r.h * .65, innerHeight * .16), 48, 76);
+    const distance = clamp(available - cowSize - 8, 24, 66);
+    const shift = -dir * distance;
+    const ease = "cubic-bezier(.22,1,.36,1)";
+
+    tiles.filter(([el]) => el !== target).forEach(([el, rect], i) => {
+      const o = offset(before.get(el), rect, i);
+      animate(el, [
+        { transformOrigin: "0 0", transform: transform(o.x, o.y, o.sx, o.sy) },
+        { transformOrigin: "0 0", transform: "none" },
+      ], { duration: 540, delay: i * 48, easing: ease });
+    });
+    const o = offset(before.get(target), r, tiles.length);
+    // The final tile waits just outside its slot until the cow makes contact.
+    animate(target, [
+      { transformOrigin: "0 0", transform: transform(o.x, o.y, o.sx, o.sy), offset: 0, easing: ease },
+      { transformOrigin: "0 0", transform: transform(shift, 0), offset: .46 },
+      { transformOrigin: "0 0", transform: transform(shift, 0), offset: .65, easing: "cubic-bezier(.45,.05,.22,1)" },
+      { transformOrigin: "0 0", transform: "none", offset: .90 },
+      { transformOrigin: "0 0", transform: "none", offset: 1 },
+    ], { duration: 1370 });
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "orientation-cow";
+    wrapper.setAttribute("aria-hidden", "true");
+    const sprite = document.createElement("img");
+    sprite.src = "assets/cow.svg";
+    sprite.alt = "";
+    sprite.draggable = false;
+    sprite.style.transform = left ? "none" : "scaleX(-1)";
+    wrapper.append(sprite);
+    // Keep the character in the visible area even for a full-width card.
+    const edge = left ? r.x - cowSize * .82 : r.x + r.w - cowSize * .18;
+    const x = clamp(edge, 4, innerWidth - cowSize - 4);
+    const y = clamp(r.y + r.h * .55 - cowSize / 2, 70, Math.max(70, innerHeight - cowSize - 6));
+    const contact = clamp(x + shift, 2, innerWidth - cowSize - 2) - x;
+    const approach = clamp(x + shift - dir * 36, 0, innerWidth - cowSize) - x;
+    wrapper.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + cowSize + "px;height:" + cowSize + "px";
+    document.body.append(wrapper);
+    cow = wrapper;
+    const current = generation;
+    const journey = animate(wrapper, [
+      { transform: transform(approach, 7), opacity: 0, offset: 0 },
+      { transform: transform(approach, 7), opacity: 0, offset: .30 },
+      { transform: transform(contact, -3), opacity: 1, offset: .56 },
+      { transform: transform(contact, 0), opacity: 1, offset: .65 },
+      { transform: transform(0, 0), opacity: 1, offset: .90, easing: ease },
+      { transform: transform(dir * 12, -5), opacity: 0, offset: 1 },
+    ], { duration: 1370 });
+    journey.onfinish = () => {
+      if (generation !== current) return;
+      cancel();
+      remember();
+    };
+  }
+
+  function schedule() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (pending) {
+        const before = pending;
+        pending = null;
+        rebuild(before);
+      } else remember();
+    });
+  }
+  function onResize() {
+    const next = orientation();
+    const substantial = Math.abs(innerWidth - size.w) > 24 || Math.abs(innerHeight - size.h) > 24;
+    size = { w: innerWidth, h: innerHeight };
+    if (next !== mode) {
+      mode = next;
+      cancel();
+      pending = snapshot;
+    } else if (active.length && substantial) {
+      cancel();
+    }
+    schedule();
+  }
+  function onScroll() {
+    if (active.length) cancel();
+    if (orientation() !== mode) return;
+    if (!pending) schedule();
+  }
+  function reset() {
+    cancel();
+    pending = null;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    mode = orientation();
+    size = { w: innerWidth, h: innerHeight };
+    remember();
+  }
+
+  remember();
+  addEventListener("resize", onResize, { passive: true });
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("pagehide", reset);
+  addEventListener("pageshow", reset);
+  addEventListener("beforeprint", reset);
+  document.addEventListener("visibilitychange", reset);
+  motion.addEventListener("change", reset);
+  // Refresh after font loading or a project filter changes the visible grid.
+  document.fonts?.ready.then(remember);
+  document.addEventListener("click", event => {
+    if (event.target.closest("[data-filter]")) setTimeout(remember, 520);
+  });
+})();
