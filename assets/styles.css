@@ -3144,3 +3144,58 @@ dialog::backdrop {
 @media print {
   .npp-illustration { display: none; }
 }
+
+/* Independent contact/footer refinement: no enclosing card or repeated metadata. */
+.contact.contact-minimal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 24px;
+  padding: clamp(44px, 6vw, 88px) 0 48px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+.contact.contact-minimal::before, .contact.contact-minimal::after {
+  content: none;
+}
+.contact.contact-minimal:hover { transform: none; box-shadow: none; }
+.contact.contact-minimal h2 {
+  font-size: clamp(32px, 4vw, 50px);
+  margin: 12px 0;
+}
+.contact.contact-minimal p { color: var(--dim); margin: 0; }
+.contact.contact-minimal .contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+.contact-links .button { display: inline-flex; gap: 10px; align-items: center; padding: 12px 16px; }
+.contact-links .contact-icon { width: 20px; height: 20px; color: #a6b0ec; flex: none; }
+.contact-links .contact-arrow { width: 14px; height: 14px; opacity: .65; flex: none; }
+@media screen and (hover: hover) {
+  .contact-links .button:hover { box-shadow: 0 0 22px #9eadff20; border-color: #9eadff80; }
+}
+.foot.foot-minimal {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 36px;
+  align-items: flex-end;
+  gap: 14px;
+}
+.footer-brand { display: flex; flex-direction: column; gap: 5px; }
+.footer-brand strong { color: var(--text); font-size: 15px; font-weight: 600; }
+.footer-motto { font-size: 12px; }
+@media screen and (max-width: 600px) {
+  .contact.contact-minimal { padding: 44px 0 36px; gap: 20px; }
+  .contact-links .button { padding: 10px 12px; gap: 7px; }
+  .foot.foot-minimal { align-items: flex-start; }
+}
+@media print {
+  .contact.contact-minimal { padding: 16px 0; }
+  .foot.foot-minimal { padding: 12px 0; }
+  .contact-links .contact-icon { color: #444; }
+}
