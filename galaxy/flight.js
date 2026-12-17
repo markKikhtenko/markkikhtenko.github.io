@@ -12,7 +12,7 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
   theme.loop = true;
   theme.volume = .45;
   track.volume = .66;
-  let muted = null, frame, startTime, elapsed = 0;
+  let muted = true, userMuted = false, frame, startTime, elapsed = 0;
   let w, h, unit, scale;
   const tau = 2*Math.PI;
   const clamp = t => Math.max(0, Math.min(1, t));
@@ -24,12 +24,21 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
     sound.ariaLabel = sound.title = on ? "Выключить звук" : "Включить звук";
     sound.setAttribute("aria-pressed", String(on));
     sound.querySelector("use").setAttribute("href", on ? "#volume" : "#silent");
-    play.title = on ? "Посмотреть заставку со звуком" : "Посмотреть заставку без звука";
-    track.muted = !on;
+    play.title = userMuted ? "Посмотреть заставку без звука" : "Посмотреть заставку со звуком";
+    if (!on || cinema.hidden) track.pause();
     if (!on || !cinema.hidden) theme.pause();
-    else theme.play().catch(() => setSound(false));
+    if (!on || document.hidden) return;
+    const audio = cinema.hidden ? theme : track;
+    // A user may unlock sound midway through an otherwise silent flight.
+    if (audio === track) track.currentTime = elapsed + (performance.now()-startTime)/1000;
+    audio.play().catch(error => {
+      if (error.name !== "AbortError" && audio === (cinema.hidden ? theme : track)) setSound(false);
+    });
   }
-  function toggle() { setSound(sound.getAttribute("aria-pressed") !== "true"); }
+  function toggle() {
+    userMuted = !muted;
+    setSound(!userMuted);
+  }
   function resize() {
     w = innerWidth; h = innerHeight; unit = Math.min(w,h);
     scale = Math.min(devicePixelRatio, 1.6, Math.sqrt(1700000/(w*h)));
@@ -124,6 +133,7 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
     const end = projection();
     const approach = ease((t-4.1)/3.74);
     ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#010313";
     ctx.fillRect(0,0,w,h);
     ctx.translate(w/2+(end.cx-w/2)*approach,h/2+(end.cy-h/2)*approach);
@@ -164,10 +174,16 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
     cinema.style.opacity = 1-ease((t-7.66)/.94);
   }
   function tick(now) {
-    const clock = elapsed+(now-startTime)/1000;
+    const clock = elapsed+Math.max(0,now-startTime)/1000;
     const t = !track.paused && track.currentTime > clock-.45 ? track.currentTime : clock;
     if (t >= duration) return finish();
     draw(t);
+    frame = requestAnimationFrame(tick);
+  }
+  function resume() {
+    if (document.hidden) return;
+    startTime = performance.now();
+    setSound(!muted);
     frame = requestAnimationFrame(tick);
   }
   function visibility() {
@@ -178,11 +194,8 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
         cancelAnimationFrame(frame);
         elapsed += (performance.now()-startTime)/1000;
       }
-    } else if (!cinema.hidden) {
-      startTime = performance.now();
-      track.play().catch(() => {});
-      frame = requestAnimationFrame(tick);
-    } else if (muted === false) setSound(true);
+    } else if (!cinema.hidden) resume();
+    else if (!muted) setSound(true);
   }
   document.addEventListener("visibilitychange", visibility);
   addEventListener("keydown", e => {
@@ -197,14 +210,11 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
     world.inert = true;
     cinema.style.opacity = 1;
     document.querySelector("#skip").focus();
-    setSound(muted !== true);
-    track.currentTime = 0;
-    track.play().catch(() => {});
+    muted = userMuted;
     elapsed = 0;
-    startTime = performance.now();
     resize();
     addEventListener("resize", resize);
-    frame = requestAnimationFrame(tick);
+    resume();
   }
   function finish() {
     if (cinema.hidden) return;
