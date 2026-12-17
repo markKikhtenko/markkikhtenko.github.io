@@ -9,21 +9,16 @@
   const planetStyle = ([, surface, tint]) =>
     `--texture:url(planet-${surface}.webp);--tint:${tint};--angle:${surface % 2 ? 18 : -21}deg`;
   const globe = '<span class="sphere" aria-hidden="true"><i></i></span>';
-  const systems = $("#systems"), preview = $("#preview");
-  const worlds = cases.map((c, i) => {
+  const systems = $("#systems");
+  const worlds = cases.map(c => {
     const [label, , , arm, radius, short] = places[c.id];
     const node = document.createElement("button");
     node.className = "system";
     node.setAttribute("aria-label", label + " — " + c.title);
-    node.setAttribute("aria-controls", "preview");
-    node.setAttribute("aria-expanded", "false");
+    node.dataset.project = c.id;
+    node.setAttribute("aria-haspopup", "dialog");
     node.style.cssText = planetStyle(places[c.id]);
     node.innerHTML = globe + "<strong></strong>";
-    node.onclick = e => {
-      if (dragged && e.detail) return;
-      if (selected === i) $("#explore").click();
-      else choose(i);
-    };
     systems.append(node);
     // The texture winds inwards along five logarithmic arms.
     const angle = arm * Math.PI * 2/5 - 3.5*Math.log(1 + 2.25*radius);
@@ -43,12 +38,12 @@
     stars.append(star);
   }
 
-  const core = $("#core"), sky = $("#sky"), hint = $("#hint");
+  const core = $("#core"), sky = $("#sky");
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const home = {x:0, y:0, zoom:1, yaw:.37, pitch:0, focus:0};
+  const home = {x:0, y:0, zoom:1, yaw:.37, pitch:0};
   const camera = {...home};
   let width, height, cx, cy, radius, baseTilt, compact, top, bottom;
-  let selected = -1, animation;
+  let animation;
   // Try positions around each planet, accounting for neighbours and the controls.
   // Cache text sizes on resize so the flight and camera never force layout.
   let reserved = [];
@@ -91,7 +86,7 @@
     core.style.transform = `translate(${midX}px,${midY}px) translate(-50%,-50%) scale(${zoom},${zoom*(.53+tilt*.47)})`;
     sky.style.transform = `translate(${clamp(x*.035,-width*.04,width*.04)}px,${clamp(y*.035,-height*.04,height*.04)}px)`;
     stars.style.transform = `translate(${x*.135}px,${y*.135}px)`;
-    for (const [i,w] of worlds.entries()) {
+    for (const w of worlds) {
       // Project each point with the same perspective as the gas disc.
       const offset = w.radius*r;
       const v = offset*Math.sin(w.angle+yaw);
@@ -101,23 +96,10 @@
       const size = w.size = clamp((compact ? 22 : 30)*perspective*Math.sqrt(zoom),18,41);
       w.node.style.setProperty("--size", size+"px");
       w.node.style.transform = `translate(${w.px}px,${w.py}px) translate(-50%,-50%)`;
-      w.node.style.opacity = i===selected ? 1 : 1-.72*view.focus;
     }
-    if (view === camera && selected<0) placeLabels();
+    if (view === camera) placeLabels();
     $("#minus").disabled = camera.zoom <= 1;
     $("#plus").disabled = camera.zoom >= 3;
-  }
-  function frameStar(index) {
-    const star = worlds[index];
-    const focusZoom = Math.max(camera.zoom,1.66);
-    const ratio = focusZoom/camera.zoom;
-    const targetX = height<=540 ? width*.22 : compact ? width*.5 : width*.34;
-    const targetY = height<=540 ? height*.55 : compact ? (top + (height-top-bottom)*.24) : height*.5;
-    return {
-      zoom:focusZoom, focus:1,
-      x: targetX-cx-(star.px-cx-camera.x)*ratio,
-      y: targetY-cy-(star.py-cy-camera.y)*ratio,
-    };
   }
   function stopMove() {
     cancelAnimationFrame(animation);
@@ -165,58 +147,15 @@
       return {x:x+width/2,y:y+height/2,a:width/2,b:height/2};
     });
     paint();
-    if (selected>=0) moveTo(frameStar(selected),true);
   }
   addEventListener("resize", resize);
   resize();
   document.fonts.ready.then(() => { if (!$("#world").inert) resize(); });
 
-  let returnView;
-  function choose(index) {
-    if (selected < 0) returnView = {...camera};
-    selected = index;
-    const c = cases[index], g = groups.find(g=>g.id===c.group);
-    const place = places[c.id];
-    for (const [i,w] of worlds.entries()) w.node.setAttribute("aria-expanded", String(index === i));
-    $("#preview").style.cssText = planetStyle(place);
-    $("#brief").innerHTML = `<div class="vista">${globe}
-      <small>${esc(g.title)} · ${esc(g.period)}</small>
-      <h2 id="preview-title">${esc(place[0])}</h2></div>
-      <p>${esc(c.summary)}</p>
-      <div class="keywords">${c.tags.slice(0,3).map(tag=>`<span>${esc(tag)}</span>`).join("")}</div>`;
-    $("#explore").dataset.project = c.id;
-    preview.hidden = false;
-    hint.hidden = true;
-    $("#world").classList.add("selecting");
-    moveTo(frameStar(index));
-    $("#explore").focus({preventScroll:true});
-  }
-  function dismiss(instant = false) {
-    if (selected<0) return;
-    const node = worlds[selected].node;
-    node.setAttribute("aria-expanded","false");
-    selected = -1;
-    preview.hidden = true;
-    hint.hidden = false;
-    $("#world").classList.remove("selecting");
-    moveTo(returnView, instant);
-    node.focus({preventScroll:true});
-  }
-  $("#dismiss").onclick = () => dismiss();
-  $("#prev").onclick = () => choose((selected+cases.length-1)%cases.length);
-  $("#next").onclick = () => choose((selected+1)%cases.length);
-  document.addEventListener("keydown", e => {
-    if (panel.open || selected<0) return;
-    if (e.key==="Escape") dismiss();
-    if (e.key==="ArrowLeft") $("#prev").click();
-    if (e.key==="ArrowRight") $("#next").click();
-  });
   function reset(instant = false) {
-    dismiss(true);
     moveTo(home,instant);
   }
   function zoom(factor, x=cx, y=cy) {
-    dismiss(true);
     stopMove();
     const next = clamp(camera.zoom*factor,1,3);
     const step = next/camera.zoom;
@@ -248,7 +187,6 @@
     if (!pointers.has(e.pointerId)) return;
     if (pointers.size === 1 && !dragged && Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<5) return;
     dragged = true;
-    dismiss(true);
     stopMove();
     const before = gesture();
     pointers.set(e.pointerId, e);
@@ -267,12 +205,9 @@
   for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
     space.addEventListener(type, e => pointers.delete(e.pointerId));
   }
-  space.addEventListener("click", e => {
-    if (!dragged && !e.target.closest(".system")) dismiss();
-  });
   space.addEventListener("focusin", e => {
     const w = worlds.find(w => w.node === e.target);
-    if (!w || !e.target.matches(":focus-visible") || selected>=0) return;
+    if (!w || !e.target.matches(":focus-visible")) return;
     if (w.px<22 || w.px>width-22 || w.py<top+22 || w.py>height-bottom-22) reset(true);
   });
 
@@ -287,7 +222,7 @@
     if (now-lastFrame < 42) return;
     const dt = Math.min(now-lastFrame, 60)/1000;
     lastFrame = now;
-    if (now < resumeAt || motion.matches || panel.open || animation || selected>=0 || pointers.size ||
+    if (now < resumeAt || motion.matches || panel.open || animation || pointers.size ||
         camera.zoom!==1 || $("#world").inert || systems.querySelector(":hover,:focus-visible")) return;
     const previous = driftTime;
     driftTime += dt;
@@ -326,7 +261,7 @@
       <button class="capsule" data-page="projects">Все проекты →</button>`,
     contacts: () => `<h2 id="dialogTitle">Связаться с Марком</h2>${contacts}`,
     help: () => `<h2 id="dialogTitle">Как исследовать галактику</h2>
-      <p>Выберите планету и нажмите на её карточку, чтобы открыть проект со схемами. Стрелками можно листать карточки. Галочки сохраняются до обновления или закрытия страницы.</p>
+      <p>Нажмите на планету или её название, чтобы сразу открыть проект. Стрелками внизу можно переходить между проектами. Галочки сохраняются до обновления или закрытия страницы.</p>
       <p>Потяните за карту мышью или пальцем, чтобы повернуть галактику. При увеличении так можно перемещаться по карте. Меняйте масштаб колёсиком, двумя пальцами или кнопками − и +. Прицел вернёт всю галактику в кадр.</p>
       <p>С клавиатуры используйте Tab и Enter. Нажмите Esc, чтобы закрыть проект или пропустить интро.</p>
       <p>Заставка запускается при входе. Если браузер блокирует звук, нажмите «Начать со звуком». Кнопка «Интро» повторит полёт. Фрагменты аудио взяты из вступления и меню игры Spore.</p>
@@ -393,18 +328,15 @@
     }
   }
   document.addEventListener("click", e => {
-    const link = preview.contains(e.target) && !e.target.closest("button")
-      ? $("#explore")
-      : e.target.closest("[data-project],[data-page]");
-    if (!link) return;
-    if (link.dataset.page) dismiss(true);
+    const link = e.target.closest("[data-project],[data-page]");
+    if (!link || (dragged && e.detail && systems.contains(link))) return;
     const hash = link.dataset.page || "case-" + link.dataset.project;
     if (!panel.open) history.pushState({fromMap:true}, "", "#"+hash);
     else history.replaceState(history.state, "", "#"+hash);
     route();
   });
   $("#close").onclick = $("#back").onclick = closePanel;
-  panel.onclose = () => dismiss();
+  panel.onclose = pauseDrift;
   panel.oncancel = e => { e.preventDefault(); closePanel(); };
   panel.onclick = e => {
     if (e.target !== panel) return;
