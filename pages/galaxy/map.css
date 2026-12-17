@@ -82,6 +82,7 @@ html, body {
 }
 @keyframes orbit { to {transform:rotate(360deg)} }
 #preview {
+  cursor:pointer;
   position:absolute; z-index:3; top:50%; left:46%; transform:translateY(-50%);
   width:min(430px,48vw); border-radius:26px;
   border:1px solid #9cd6ffb5; box-shadow:var(--rim),0 12px 60px #010519d1;
