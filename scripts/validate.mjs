@@ -16,6 +16,7 @@ const required = [
   "assets/styles.css",
   "assets/content.js",
   "assets/details.js",
+  "assets/events.js",
   "galaxy/index.html",
   "galaxy/map.js",
   "galaxy/places.js",
@@ -58,7 +59,7 @@ const requiredFragments = [
   'rel="canonical" href="https://markkikhtenko.github.io/"',
   'property="og:image"',
   'name="twitter:card" content="summary_large_image"',
-  ...["content", "details", "effects", "app", "galaxy", "orientation"].map((file) => `src="assets/${file}.js?v=${version}"`),
+  ...["content", "details", "events", "effects", "app", "galaxy", "orientation"].map((file) => `src="assets/${file}.js?v=${version}"`),
   `href="assets/styles.css?v=${version}"`,
 ];
 for (const fragment of requiredFragments) {
@@ -72,6 +73,10 @@ const ids = new Set(
 const { groups, cases } = runInNewContext(readFileSync("assets/content.js", "utf8") + "\n({groups, cases})");
 const places = runInNewContext(readFileSync("galaxy/places.js", "utf8") + "\nplaces");
 const galaxy = readFileSync("galaxy/index.html", "utf8");
+for (const name of ["events", "galaxy"]) {
+  if (!galaxy.includes(`src="../assets/${name}.js?v=${version}"`))
+    errors.push(`Missing shared galaxy script: ${name}`);
+}
 if (!galaxy.includes('name="robots" content="noindex, nofollow, noarchive"'))
   errors.push("The alternate page must be excluded from indexing");
 if (/galaxy\//.test(html + readFileSync("sitemap.xml", "utf8")))
@@ -105,6 +110,7 @@ for (const [, attribute, target] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
 for (const file of [
   "assets/content.js",
   "assets/details.js",
+  "assets/events.js",
   "galaxy/map.js",
   "galaxy/places.js",
   "galaxy/flight.js",

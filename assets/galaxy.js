@@ -40,11 +40,6 @@
   const random = Math.random;
   const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
-  function layer(size) {
-    const surface = document.createElement("canvas");
-    surface.width = surface.height = size;
-    return surface.getContext("2d");
-  }
   function glow(c, x, y, radius, color) {
     const g = c.createRadialGradient(x, y, 0, x, y, radius);
     g.addColorStop(0, color);
@@ -94,7 +89,7 @@
   // cloudy spiral so the animation only needs to rotate and project it.
   function makeVortex() {
     const size = lite ? 576 : 896;
-    const c = layer(size);
+    const c = galaxyLayer(size);
     const field = Float32Array.from({ length: 256 * 256 }, () => random() - .5);
     function noise(x, y) {
       const i = Math.floor(x), j = Math.floor(y);
@@ -236,9 +231,81 @@
     ctx.restore();
   }
 
+  const fly = createIntroPictograms(ctx);
+
+  function revealPage(progress, zoom) {
+    // Restore the page just before the overlay begins its intentional fade.
+    if (progress >= .14) intro.classList.add("revealing");
+    canvas.style.opacity = 1 - zoom;
+    skip.style.opacity = 1 - ease(progress / .25);
+    intro.style.opacity = 1 - ease((progress - .14) / .86);
+    if (progress > .6) intro.style.pointerEvents = "none";
+  }
+
+  let elapsed = 0;
+  let visibleSince;
+  let samples = 0;
+  let sampleStart;
+  function paint(now) {
+    const t = clamp((elapsed + now - visibleSince) / duration);
+    if (t >= 1 || !intro.isConnected) return finish();
+    const progress = clamp((t - .745) / .255);
+    const zoom = ease(progress / .44);
+    if (progress > 0) revealPage(progress, zoom);
+    frame = requestAnimationFrame(paint);
+    if (zoom === 1) return;
+    if (++samples === 2) sampleStart = now;
+    if (samples === 8 && now - sampleStart > 200 && canvas.width * canvas.height > 750000) {
+      pixelBudget = 750000;
+      resize();
+    }
+    // Only soft clouds remain. Keep the page at native resolution.
+    if (t >= .8 && pixelBudget > 450000) {
+      pixelBudget = 450000;
+      resize();
+    }
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.translate(w / 2, h / 2);
+    sky(t);
+    if (!vortex && (samples > 1 || t >= ignition)) vortex = makeVortex();
+    tunnel(t, zoom);
+    if (t < .83) fly(t, w, h, compact, orbitTop);
+  }
+  function visibility() {
+    if (document.hidden) {
+      if (visibleSince !== undefined) elapsed += performance.now() - visibleSince;
+      visibleSince = undefined;
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      intro.classList.remove("playing");
+    } else if (visibleSince === undefined) {
+      visibleSince = performance.now();
+      timeout = setTimeout(finish, duration - elapsed + 800);
+      intro.classList.add("playing");
+      frame = requestAnimationFrame(paint);
+    }
+  }
+  intro.classList.add("ready");
+  document.addEventListener("visibilitychange", visibility, { signal });
+  visibility();
+})();
+
+function galaxyLayer(size) {
+  const surface = document.createElement("canvas");
+  surface.width = surface.height = size;
+  return surface.getContext("2d");
+}
+
+// Both launch sequences use the same artwork and five staggered spirals.
+function createIntroPictograms(ctx, { spaced = false } = {}) {
+  const tau = Math.PI * 2;
+  const ease = (x) => {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  };
   // Draw the little passenger once, then tumble the sprite along its orbit.
   function drawCow() {
-    const c = layer(192);
+    const c = galaxyLayer(192);
     c.scale(2, 2);
     c.lineWidth = 2.4;
     c.lineJoin = c.lineCap = "round";
@@ -316,7 +383,7 @@
   ];
 
   function makeSymbol([name, color, shape, detail]) {
-    const c = layer(320);
+    const c = galaxyLayer(320);
     c.translate(160, 128);
     c.scale(3.2, 3.2);
     c.save();
@@ -353,7 +420,7 @@
   // its caption. Reserve the top control area before calculating the ellipse.
   function compactOrbit(depth, angle, width, height, top) {
     const safeTop = Math.min(top, height * .3);
-    const side = Math.min(width * .29, height * .23, 112) * (.16 + depth) * ease(depth / .35);
+    const side = Math.min(width * .29, height * .23, 112) * (.16 + depth) * ease(depth / .35) * (spaced ? .86 : 1);
     const padding = side * Math.SQRT1_2 + 10;
     const rx = Math.max(0, width / 2 - padding);
     const ry = Math.max(0, height / 2 - Math.max(padding, safeTop + side * Math.SQRT1_2));
@@ -367,14 +434,19 @@
 
   // Draw distant objects first. Closing the spiral also reduces their
   // projected size, leaving the foreground labels readable.
-  function fly(t) {
+  return function fly(t, w, h, compact, orbitTop) {
+    // Fit two waves at a time between the galaxy's top and bottom controls.
+    const narrow = compact && spaced;
+    const interval = narrow ? .107 : .091;
+    const travel = narrow ? .206 : .269;
+    const rowTurn = narrow ? .14 : .43;
     for (let i = 0; i < symbols.length; i++) {
       const row = Math.floor(i / 5);
       const lane = i % 5;
-      const p = (t - .15 - row * .091 - lane * .009) / .269;
+      const p = (t - .15 - row * interval - lane * .009) / travel;
       if (p <= 0 || p >= 1) continue;
       const depth = 1 - p;
-      const a = lane * tau / 5 + row * .43 + .12 + p * 1.12 + p ** 3 * 2.1;
+      const a = lane * tau / 5 + row * rowTurn + .12 + p * 1.12 + p ** 3 * 2.1;
       const distance = .75 * depth ** 1.34;
       const { x, y, side } = compact
         ? compactOrbit(depth, a, w, h, orbitTop)
@@ -387,66 +459,10 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(passenger ? -.7 + p * tau : Math.sin(i * 7 + p * 4) * .32 + p ** 5 * 1.9);
-      ctx.globalAlpha = ease(depth / .32);
+      ctx.globalAlpha = ease(depth / .32) * (narrow ? ease(p / .08) : 1);
       ctx.imageSmoothingQuality = "medium";
       ctx.drawImage(symbols[i], -side / 2, -side / 2, side, side);
       ctx.restore();
     }
-  }
-
-  function revealPage(progress, zoom) {
-    // Restore the page just before the overlay begins its intentional fade.
-    if (progress >= .14) intro.classList.add("revealing");
-    canvas.style.opacity = 1 - zoom;
-    skip.style.opacity = 1 - ease(progress / .25);
-    intro.style.opacity = 1 - ease((progress - .14) / .86);
-    if (progress > .6) intro.style.pointerEvents = "none";
-  }
-
-  let elapsed = 0;
-  let visibleSince;
-  let samples = 0;
-  let sampleStart;
-  function paint(now) {
-    const t = clamp((elapsed + now - visibleSince) / duration);
-    if (t >= 1 || !intro.isConnected) return finish();
-    const progress = clamp((t - .745) / .255);
-    const zoom = ease(progress / .44);
-    if (progress > 0) revealPage(progress, zoom);
-    frame = requestAnimationFrame(paint);
-    if (zoom === 1) return;
-    if (++samples === 2) sampleStart = now;
-    if (samples === 8 && now - sampleStart > 200 && canvas.width * canvas.height > 750000) {
-      pixelBudget = 750000;
-      resize();
-    }
-    // Only soft clouds remain. Keep the page at native resolution.
-    if (t >= .8 && pixelBudget > 450000) {
-      pixelBudget = 450000;
-      resize();
-    }
-    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    ctx.translate(w / 2, h / 2);
-    sky(t);
-    if (!vortex && (samples > 1 || t >= ignition)) vortex = makeVortex();
-    tunnel(t, zoom);
-    if (t < .83) fly(t);
-  }
-  function visibility() {
-    if (document.hidden) {
-      if (visibleSince !== undefined) elapsed += performance.now() - visibleSince;
-      visibleSince = undefined;
-      cancelAnimationFrame(frame);
-      clearTimeout(timeout);
-      intro.classList.remove("playing");
-    } else if (visibleSince === undefined) {
-      visibleSince = performance.now();
-      timeout = setTimeout(finish, duration - elapsed + 800);
-      intro.classList.add("playing");
-      frame = requestAnimationFrame(paint);
-    }
-  }
-  intro.classList.add("ready");
-  document.addEventListener("visibilitychange", visibility, { signal });
-  visibility();
-})();
+  };
+}

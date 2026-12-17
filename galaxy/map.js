@@ -2,11 +2,10 @@
   const $ = (s) => document.querySelector(s);
   const space = $("#space"), disc = $("#disc"), panel = $("dialog");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const track = window.trackPortfolioEvent ?? (() => {});
   const visited = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem("galaxy-visited"));
-    for (const c of cases) if (saved?.includes(c.id)) visited.add(c.id);
-  } catch {}
+  // Discard progress saved by the previous version. New visits live only in this page.
+  try { localStorage.removeItem("galaxy-visited"); } catch {}
   const planetStyle = ([, surface, tint]) =>
     `--texture:url(planet-${surface}.webp);--tint:${tint};--angle:${surface % 2 ? 18 : -21}deg`;
   const globe = '<span class="sphere" aria-hidden="true"><i></i></span>';
@@ -160,7 +159,7 @@
       <button class="capsule" data-page="projects">Все проекты →</button>`,
     contacts: () => `<h2 id="dialogTitle">Связаться с Марком</h2>${contacts}`,
     help: () => `<h2 id="dialogTitle">Как исследовать галактику</h2>
-      <p>Каждая планета — проект. Нажмите на неё, чтобы открыть описание и схемы. Изученные проекты отмечаются галочкой на этом устройстве.</p>
+      <p>Каждая планета — проект. Нажмите на неё, чтобы открыть описание и схемы. Галочки сохраняются до обновления или закрытия страницы.</p>
       <p>Перетаскивайте карту мышью или пальцем. Меняйте масштаб колёсиком, двумя пальцами или кнопками − и +. Прицел вернёт всю галактику в кадр.</p>
       <p>С клавиатуры используйте Tab и Enter. Нажмите Esc, чтобы закрыть проект или пропустить интро.</p>
       <p>Заставка запускается при входе. Если браузер отключил звук, нажмите на динамик. Кнопка «Интро» повторит полёт. Фрагменты аудио взяты из вступления и меню игры Spore.</p>
@@ -181,9 +180,12 @@
           { transform: "scale(1.38)", transformOrigin: pivot },
         ], {duration: 470, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards"});
       }
-      visited.add(c.id);
-      try { localStorage.setItem("galaxy-visited", JSON.stringify([...visited])); } catch {}
-      progress();
+      track("case-" + c.id, "Галактика · " + c.num + " · " + c.title);
+      if (!visited.has(c.id)) {
+        visited.add(c.id);
+        progress();
+        if (visited.size === cases.length) track("complete", "Галактика · Все проекты исследованы");
+      }
       const group = groups.find(g => g.id === c.group);
       $("#location").textContent = group.title + " · " + c.num;
       $(".dialogbody").innerHTML = `<div class="planet-title" style="${planetStyle(places[c.id])}">${globe}</div>${detail(c)}
@@ -195,6 +197,7 @@
     } else {
       $("#location").textContent = "Beyond CV";
       $(".dialogbody").innerHTML = pages[hash]();
+      track(hash, "Галактика · " + $("#dialogTitle").textContent);
     }
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
@@ -239,7 +242,7 @@
     $("#expand").title = $("#expand").ariaLabel = title;
   };
   const flight = createFlight({
-    canvas: $("#cinema canvas"), galaxy: $("#disc img"), motion,
+    canvas: $("#cinema canvas"), galaxy: $("#disc img"), motion, trackEvent: track,
     projection: () => ({cx,cy,diameter,tilt}), onFinish: () => $("#launch").focus({preventScroll:true}),
   });
   const finishFlight = flight.skip;

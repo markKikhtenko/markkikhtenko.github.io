@@ -1,11 +1,10 @@
 // The flash follows the attack of the edited soundtrack. Travel is measured
 // in seconds so the camera and particles stay in sync at different frame rates.
-function createFlight({canvas, galaxy, motion, projection, onFinish}) {
+function createFlight({canvas, galaxy, motion, projection, onFinish, trackEvent}) {
   const cinema = canvas.parentElement;
   const world = document.querySelector("#world");
   const sound = document.querySelector("#sound");
   const play = document.querySelector("#launch");
-  const cow = document.querySelector(".passenger img");
   const ctx = canvas.getContext("2d", {alpha:false});
   const track = new Audio("flight.mp3");
   const theme = new Audio("orbit.mp3");
@@ -13,11 +12,13 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
   theme.volume = .45;
   track.volume = .66;
   let muted = true, userMuted = false, frame, startTime, elapsed = 0;
-  let w, h, unit, scale;
+  let w, h, unit, scale, fly, orbitTop;
   const tau = 2*Math.PI;
   const clamp = t => Math.max(0, Math.min(1, t));
   const ease = t => clamp(t)**2*(3-2*clamp(t));
   const burst = 1.24;
+  const intake = 1.76;
+  const collapse = 5.56;
   const duration = 8.6;
   function setSound(on) {
     muted = !on;
@@ -38,9 +39,11 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
   function toggle() {
     userMuted = !muted;
     setSound(!userMuted);
+    trackEvent(userMuted ? "sound-off" : "sound-on", userMuted ? "Галактика · Звук выключен" : "Галактика · Звук включён");
   }
   function resize() {
     w = innerWidth; h = innerHeight; unit = Math.min(w,h);
+    orbitTop = Math.max(sound.getBoundingClientRect().bottom, h-document.querySelector("#skip").getBoundingClientRect().top) + 10;
     scale = Math.min(devicePixelRatio, 1.6, Math.sqrt(1700000/(w*h)));
     canvas.width = Math.round(w*scale);
     canvas.height = Math.round(h*scale);
@@ -128,10 +131,31 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
     ctx.drawImage(galaxy,-size/2,-size/2,size,size);
     ctx.restore();
   }
+  function drawIntake(t) {
+    const progress = (t-intake)/(collapse-intake);
+    if (progress < 0 || progress > 1) return;
+    const opening = ease(progress/.12)*(1-ease((progress-.88)/.12));
+    const radius = unit*.13*opening;
+    if (radius > 0) {
+      const rim = ctx.createRadialGradient(0,0,0,0,0,radius);
+      rim.addColorStop(0, "#010216");
+      rim.addColorStop(.38, "#071449");
+      rim.addColorStop(.45, "#377bdb");
+      rim.addColorStop(.5, "#f7ffff");
+      rim.addColorStop(.58, "#76deffce");
+      rim.addColorStop(1, "#3876ff00");
+      ctx.fillStyle = rim;
+      ctx.fillRect(-radius,-radius,2*radius,2*radius);
+    }
+    // Map the full symbol sequence from the main intro to the time between
+    // the blast and the camera pulling away from the vortex.
+    fly ??= createIntroPictograms(ctx, {spaced: true});
+    fly(.15 + progress*.67, w, h, unit <= 600, orbitTop);
+  }
   function draw(t) {
     const age = t-burst;
     const end = projection();
-    const approach = ease((t-4.1)/3.74);
+    const approach = ease((t-5.22)/2.62);
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "#010313";
@@ -143,40 +167,32 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
       cinema.style.opacity = 1-ease((t-7.66)/.94);
       return;
     }
-    if (age > 0 && t < 4.65) {
-      const vortex = ease(age/.59)*(1-ease((t-3.1)/1.47));
-      const size = Math.hypot(w,h)*(.22+ease(age/1.5)*1.51);
-      drawDisc(size,1,age*.98,vortex*.68);
-      drawDisc(size*1.25,1,age*.72,.37*vortex);
-      ctx.globalAlpha = vortex;
+    const pullback = ease((t-4.6)/1.08);
+    if (age > 0 && pullback < 1) {
+      const vortex = ease(age/.59)*(1-pullback);
+      const size = Math.hypot(w,h)*(.22+ease(age/1.5)*1.22)*(1-.92*pullback);
+      drawDisc(size,1,age*.98,vortex*.54);
+      drawDisc(size*1.25,1,age*.72,.28*vortex);
+      ctx.globalAlpha = vortex*.78;
       glow(size*.22,"#388eff");
       glow(size*.47,"#0a409f");
       ctx.globalAlpha = 1;
     }
-    if (t>3.5) {
+    if (pullback > 0) {
       const size = end.diameter * (.047+.953*approach**2);
-      const flatten = .83-.66*ease((t-4)/1.7)+(end.tilt-.17)*ease((t-5.7)/2.14);
-      drawDisc(size,flatten,-1.85*(1-approach),ease((t-3.5)/1.05));
+      const flatten = .83-.66*ease((t-5.3)/.95)+(end.tilt-.17)*ease((t-6.25)/1.59);
+      drawDisc(size,flatten,-1.85*(1-approach),pullback);
     }
     dust(t);
     if (age<1.26) explosion(age);
     ctx.globalCompositeOperation = "source-over";
-    const p = (t-2.37)/1.8;
-    if (cow.naturalWidth && p>0 && p<1) {
-      ctx.save();
-      const depth = 1-p;
-      const size = unit*.45*depth;
-      ctx.translate(-w*.8*depth**2*Math.cos(p*3.8),h*.36*depth*Math.sin(5.1*p));
-      ctx.rotate(p*1.35*tau-.61);
-      ctx.drawImage(cow,-size/2,-size/2,size,size);
-      ctx.restore();
-    }
+    drawIntake(t);
     cinema.style.opacity = 1-ease((t-7.66)/.94);
   }
   function tick(now) {
     const clock = elapsed+Math.max(0,now-startTime)/1000;
     const t = !track.paused && track.currentTime > clock-.45 ? track.currentTime : clock;
-    if (t >= duration) return finish();
+    if (t >= duration) return finish(true);
     draw(t);
     frame = requestAnimationFrame(tick);
   }
@@ -205,6 +221,7 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
   });
   function start() {
     if (!cinema.hidden) return;
+    trackEvent("intro-start", "Галактика · Начало интро");
     cinema.hidden = false;
     cinema.append(sound);
     world.inert = true;
@@ -216,8 +233,9 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
     addEventListener("resize", resize);
     resume();
   }
-  function finish() {
+  function finish(completed = false) {
     if (cinema.hidden) return;
+    trackEvent(completed ? "intro-complete" : "intro-skip", completed ? "Галактика · Интро досмотрено" : "Галактика · Интро пропущено");
     cancelAnimationFrame(frame);
     removeEventListener("resize", resize);
     track.pause();
@@ -225,8 +243,9 @@ function createFlight({canvas, galaxy, motion, projection, onFinish}) {
     cinema.hidden = true;
     world.inert = false;
     canvas.width = canvas.height = 1;
+    fly = null;
     setSound(!muted);
     onFinish();
   }
-  return {start, skip: finish, toggle};
+  return {start, skip: () => finish(), toggle};
 }
