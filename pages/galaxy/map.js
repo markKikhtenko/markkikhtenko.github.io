@@ -11,13 +11,14 @@
   const globe = '<span class="sphere" aria-hidden="true"><i></i></span>';
   const systems = $("#systems"), preview = $("#preview");
   const worlds = cases.map((c, i) => {
-    const [label, , , arm, radius] = places[c.id];
+    const [label, , , arm, radius, short] = places[c.id];
     const node = document.createElement("button");
     node.className = "system";
     node.setAttribute("aria-label", label + " — " + c.title);
     node.setAttribute("aria-controls", "preview");
     node.setAttribute("aria-expanded", "false");
-    node.innerHTML = '<i aria-hidden="true"></i><strong>' + esc(label) + '</strong>';
+    node.style.cssText = planetStyle(places[c.id]);
+    node.innerHTML = globe + "<strong></strong>";
     node.onclick = e => {
       if (dragged && e.detail) return;
       if (selected === i) $("#explore").click();
@@ -26,7 +27,7 @@
     systems.append(node);
     // The texture winds inwards along five logarithmic arms.
     const angle = arm * Math.PI * 2/5 - 3.5*Math.log(1 + 2.25*radius);
-    return {node, radius, angle, id:c.id};
+    return {node, radius, angle, id:c.id, label, short, caption:node.querySelector("strong")};
   });
   function progress() {
     for (const {node,id} of worlds) node.classList.toggle("visited", visited.has(id));
@@ -48,6 +49,37 @@
   const camera = {...home};
   let width, height, cx, cy, radius, baseTilt, compact, top, bottom;
   let selected = -1, animation;
+  // Try positions around each planet, accounting for neighbours and the controls.
+  // Cache text sizes on resize so the flight and camera never force layout.
+  let reserved = [];
+  function placeLabels() {
+    const boxes = [...reserved];
+    for (const w of worlds) {
+      const r = w.size/2 + 3;
+      boxes.push({x:w.px, y:w.py, a:r, b:r});
+    }
+    for (const w of worlds) {
+      const {px,py,a,b,caption} = w;
+      const outside = px<0 || px>width || py<0 || py>height;
+      caption.hidden = outside;
+      if (outside) continue;
+      const gap = w.size/2+5;
+      let best, lowest = Infinity;
+      for (const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0],[.65,1],[-.65,1],[.65,-1],[-.65,-1]]) {
+        const x = clamp(px+dx*(a+gap),a+3,width-a-3);
+        const y = clamp(py+dy*(b+gap),top+b+2,height-bottom-b-2);
+        let score = Math.abs(x-px)*.04+Math.abs(y-py)*.02+(dy<0 ? 1 : 0);
+        for (const box of boxes) {
+          const overlapX = a+box.a+2-Math.abs(x-box.x);
+          const overlapY = b+box.b+1-Math.abs(y-box.y);
+          if (overlapX>0 && overlapY>0) score += overlapX*overlapY;
+        }
+        if (score<lowest) { lowest = score; best = {x,y,a,b}; }
+      }
+      boxes.push(best);
+      caption.style.transform = `translate(${best.x-px}px,${best.y-py}px) translate(-50%,-50%)`;
+    }
+  }
   function paint(view = camera) {
     const {x,y,zoom,yaw,pitch} = view;
     const r = radius*zoom;
@@ -66,13 +98,12 @@
       const perspective = distance/(distance-depth*v);
       w.px = midX + perspective*offset*Math.cos(w.angle+yaw);
       w.py = midY + perspective*v*tilt;
-      const size = clamp((compact ? 19 : 23)*perspective*Math.sqrt(zoom),15,32);
+      const size = w.size = clamp((compact ? 22 : 30)*perspective*Math.sqrt(zoom),18,41);
       w.node.style.setProperty("--size", size+"px");
-      w.node.style.setProperty("--tip", (clamp(w.px,96,width-96)-w.px)+"px");
       w.node.style.transform = `translate(${w.px}px,${w.py}px) translate(-50%,-50%)`;
-      w.node.classList.toggle("below", w.py < top+54);
       w.node.style.opacity = i===selected ? 1 : 1-.72*view.focus;
     }
+    if (view === camera && selected<0) placeLabels();
     $("#minus").disabled = camera.zoom <= 1;
     $("#plus").disabled = camera.zoom >= 3;
   }
@@ -121,11 +152,24 @@
     baseTilt = Math.min(.95, field*.485/radius);
     disc.style.width = disc.style.height = radius*2+"px";
     core.style.width = core.style.height = radius*.49+"px";
+    for (const w of worlds) {
+      w.caption.hidden = false;
+      w.caption.textContent = width<740 || height<=540 ? w.short : w.label;
+    }
+    for (const w of worlds) {
+      w.a = w.caption.offsetWidth/2;
+      w.b = w.caption.offsetHeight/2;
+    }
+    reserved = compact ? [] : ["header",".tools","#progress",".zoom","#hint"].map(selector => {
+      const {x,y,width,height} = $(selector).getBoundingClientRect();
+      return {x:x+width/2,y:y+height/2,a:width/2,b:height/2};
+    });
     paint();
     if (selected>=0) moveTo(frameStar(selected),true);
   }
   addEventListener("resize", resize);
   resize();
+  document.fonts.ready.then(() => { if (!$("#world").inert) resize(); });
 
   let returnView;
   function choose(index) {
@@ -134,9 +178,12 @@
     const c = cases[index], g = groups.find(g=>g.id===c.group);
     const place = places[c.id];
     for (const [i,w] of worlds.entries()) w.node.setAttribute("aria-expanded", String(index === i));
-    $("#brief").innerHTML = `<div class="planet-title" style="${planetStyle(place)}">${globe}</div>
+    $("#preview").style.cssText = planetStyle(place);
+    $("#brief").innerHTML = `<div class="vista">${globe}
       <small>${esc(g.title)} · ${esc(g.period)}</small>
-      <h2 id="preview-title">${esc(place[0])}</h2><p>${esc(c.summary)}</p>`;
+      <h2 id="preview-title">${esc(place[0])}</h2></div>
+      <p>${esc(c.summary)}</p>
+      <div class="keywords">${c.tags.slice(0,3).map(tag=>`<span>${esc(tag)}</span>`).join("")}</div>`;
     $("#explore").dataset.project = c.id;
     preview.hidden = false;
     hint.hidden = true;
@@ -279,18 +326,63 @@
       <button class="capsule" data-page="projects">Все проекты →</button>`,
     contacts: () => `<h2 id="dialogTitle">Связаться с Марком</h2>${contacts}`,
     help: () => `<h2 id="dialogTitle">Как исследовать галактику</h2>
-      <p>Каждая звезда с кольцом — проект. Выберите её для краткого обзора и нажмите «Открыть проект», чтобы увидеть подробности и схемы. Галочки сохраняются до обновления или закрытия страницы.</p>
+      <p>Каждая планета — проект. Выберите её для краткого обзора и нажмите «Открыть проект», чтобы увидеть подробности и схемы. Галочки сохраняются до обновления или закрытия страницы.</p>
       <p>Потяните за карту мышью или пальцем, чтобы повернуть галактику. При увеличении так можно перемещаться по карте. Меняйте масштаб колёсиком, двумя пальцами или кнопками − и +. Прицел вернёт всю галактику в кадр.</p>
       <p>С клавиатуры используйте Tab и Enter. Нажмите Esc, чтобы закрыть проект или пропустить интро.</p>
       <p>Заставка запускается при входе. Если браузер блокирует звук, нажмите «Начать со звуком». Кнопка «Интро» повторит полёт. Фрагменты аудио взяты из вступления и меню игры Spore.</p>
       <div class="dialog-controls"><a class="capsule" href="../">Обычная версия сайта ↗</a></div>`,
   };
+  // Keep the shared project content, including its diagrams and source links.
+  function showProject(c, i, group) {
+    const model = document.createElement("template");
+    model.innerHTML = detail(c);
+    const sections = {overview:[], work:[], diagrams:[]};
+    for (const item of model.content.children) {
+      if (item.matches(".eyebrow,h2")) continue;
+      if (item.querySelector(".schematic,.engineering-industries")) sections.diagrams.push(item);
+      else if (item.matches(".detail-section:not(.outcome,.case-recognition)") && !item.querySelector(".source-links"))
+        sections.work.push(item);
+      else sections.overview.push(item);
+    }
+    const names = {overview:"Обзор",work:"Мой вклад",diagrams:"Схемы"};
+    const parts = Object.keys(names).filter(key => sections[key].length);
+    const prev = cases.at(i-1), next = cases[(i+1)%cases.length];
+    const body = $(".dialogbody");
+    $("#location").textContent = "Проект " + (i+1) + " / " + cases.length;
+    body.innerHTML = `<div class="vista" style="${planetStyle(places[c.id])}">${globe}
+      <small>${esc(group.title)} · ${esc(group.period)}</small>
+      <h2 id="dialogTitle">${esc(c.title)}</h2>
+      <span class="specialty">${esc(c.type)}</span></div>
+      <div class="chapters" role="group" aria-label="Разделы проекта">
+        ${parts.map(key=>`<button aria-controls="part-${key}" aria-pressed="${key==="overview"}">${names[key]}</button>`).join("")}
+      </div>
+      <div class="reading" tabindex="0">
+        ${parts.map(key=>`<section id="part-${key}" aria-label="${names[key]}" ${key==="overview"?"":"hidden"}></section>`).join("")}
+      </div>
+      <div class="dialog-controls">
+        <button class="capsule" data-project="${prev.id}" aria-label="Предыдущий проект" title="${esc(places[prev.id][0])}">‹ <span>${esc(places[prev.id][0])}</span></button>
+        <button class="capsule" data-page="projects">Все проекты</button>
+        <button class="capsule" data-project="${next.id}" aria-label="Следующий проект" title="${esc(places[next.id][0])}"><span>${esc(places[next.id][0])}</span> ›</button>
+      </div>`;
+    const buttons = [...body.querySelectorAll(".chapters button")];
+    for (const [j,key] of parts.entries()) {
+      $("#part-"+key).append(...sections[key]);
+      buttons[j].onclick = () => {
+        for (const [k,name] of parts.entries()) {
+          buttons[k].setAttribute("aria-pressed",String(k===j));
+          $("#part-"+name).hidden = k!==j;
+        }
+        $(".reading").scrollTop = 0;
+      };
+    }
+  }
   function route() {
     const hash = location.hash.slice(1);
     const i = cases.findIndex(c => hash === "case-" + c.id);
     const c = cases[i];
     if (!c && !Object.hasOwn(pages, hash)) return panel.close();
     if (!$("#cinema").hidden) finishFlight();
+    panel.classList.toggle("project", Boolean(c));
     if (c) {
       track("case-" + c.id, "Галактика · " + c.num + " · " + c.title);
       if (!visited.has(c.id)) {
@@ -299,13 +391,7 @@
         if (visited.size === cases.length) track("complete", "Галактика · Все проекты исследованы");
       }
       const group = groups.find(g => g.id === c.group);
-      $("#location").textContent = group.title + " · " + c.num;
-      $(".dialogbody").innerHTML = `<div class="planet-title" style="${planetStyle(places[c.id])}">${globe}</div>${detail(c)}
-        <div class="dialog-controls">
-          ${i ? `<button class="capsule" data-project="${cases[i-1].id}">‹ Предыдущий</button>` : ""}
-          <button class="capsule" data-page="projects">Все проекты</button>
-          ${i+1 < cases.length ? `<button class="capsule" data-project="${cases[i+1].id}">Следующий ›</button>` : ""}
-        </div>`;
+      showProject(c,i,group);
     } else {
       $("#location").textContent = "Beyond CV";
       $(".dialogbody").innerHTML = pages[hash]();
@@ -355,7 +441,7 @@
       ...home, zoom, yaw, pitch:tilt*(.19-baseTilt),
       x:(width/2-cx)*(1-approach), y:(height/2-cy)*(1-approach),
     }),
-    onFinish: () => { pauseDrift(); paint(); $("#launch").focus({preventScroll:true}); },
+    onFinish: () => { pauseDrift(); resize(); $("#launch").focus({preventScroll:true}); },
   });
   const finishFlight = flight.skip;
   $("#launch").onclick = () => { reset(true); flight.start(); };

@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { pages } from "../pages/index.mjs";
 
 const root = process.cwd();
 const port = Number(process.env.PORT || 4173);
@@ -25,15 +26,17 @@ createServer((request, response) => {
   const pathname = decodeURIComponent(
     new URL(request.url, "http://localhost").pathname,
   );
-  if (pathname === "/galaxy") {
-    response.writeHead(308, { location: "/galaxy/" });
+  const section = pathname.split("/")[1];
+  const subpage = pages.includes(section);
+  if (subpage && pathname === "/" + section) {
+    response.writeHead(308, { location: pathname + "/" });
     response.end();
     return;
   }
   const relative = pathname === "/downloads/Mark_Kikhtenko_CV.pdf"
     ? "dist" + pathname
     : pathname.replace(/^\/+/, "") + (pathname.endsWith("/") ? "index.html" : "");
-  const file = normalize(join(root, relative));
+  const file = normalize(join(root, subpage ? "pages" : "", relative));
 
   if (
     !file.startsWith(root) ||

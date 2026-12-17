@@ -159,19 +159,30 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
   function drawIntake(t) {
     const progress = (t-intake)/(collapse-intake);
     if (progress < 0 || progress > 1) return;
-    const opening = ease(progress/.12)*(1-ease((progress-.88)/.12));
-    const radius = unit*.13*opening;
-    if (radius > 0) {
-      const rim = ctx.createRadialGradient(0,0,0,0,0,radius);
-      rim.addColorStop(0, "#010216");
-      rim.addColorStop(.38, "#071449");
-      rim.addColorStop(.45, "#377bdb");
-      rim.addColorStop(.5, "#f7ffff");
-      rim.addColorStop(.58, "#76deffce");
-      rim.addColorStop(1, "#3876ff00");
-      ctx.fillStyle = rim;
-      ctx.fillRect(-radius,-radius,2*radius,2*radius);
+    // Thin streams of starlight fade into the same luminous core as the disc.
+    const energy = ease(progress/.12)*(1-ease((progress-.87)/.13));
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = energy*.66;
+    glow(unit*.17, "#554a9c", .41);
+    glow(unit*.059, "#ffc992", .29);
+    glow(unit*.021, "#fffbf6", .65);
+    glow(unit*.32, "#faf3ca", .012);
+    ctx.scale(1,.74);
+    ctx.rotate(t*1.7);
+    for (let i=0; i<35; i++) {
+      const phase = (t*.8 + i*.618)%1;
+      const r = unit*(.022+.18*(1-phase)**2);
+      ctx.rotate(1.43);
+      ctx.globalAlpha = energy*Math.sin(phase*Math.PI)*.44;
+      ctx.strokeStyle = i%3 ? "#78bfff" : "#ffd29d";
+      ctx.lineWidth = unit*.0017;
+      ctx.beginPath();
+      ctx.moveTo(r,0);
+      ctx.quadraticCurveTo(r,-.36*r,.88*r,-.68*r);
+      ctx.stroke();
     }
+    ctx.restore();
     // Map the full symbol sequence from the main intro to the time between
     // the blast and the camera pulling away from the vortex.
     fly ??= createIntroPictograms(ctx, {spaced: true});
@@ -202,9 +213,9 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
     if (age>0 && pullback<1) {
       const vortex = ease(age/.72)*(1-pullback);
       const size = Math.hypot(w,h)*(.19+ease(age/1.25)*1.12)*(1-.9*pullback);
-      drawDisc(size,1,age*.86,vortex*.55);
-      drawDisc(size*1.16,1,age*.61+.38,vortex*.31);
-      ctx.globalAlpha = vortex*.56;
+      drawDisc(size,1,age*.86,vortex*.37);
+      drawDisc(size*1.16,1,age*.61+.38,vortex*.21);
+      ctx.globalAlpha = vortex*.29;
       glow(size*.24,"#388eff");
       glow(size*.49,"#0a409f");
       ctx.globalAlpha = 1;

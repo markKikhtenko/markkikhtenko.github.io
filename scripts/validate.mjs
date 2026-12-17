@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { pages, pageFiles } from "../pages/index.mjs";
 import { dirname, extname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
@@ -11,21 +12,15 @@ const icons = {
   "assets/favicon-192.png": 192,
   "assets/favicon-512.png": 512,
 };
+const pageScripts = pageFiles("map.js", "places.js", "flight.js");
 const required = [
   "index.html",
   "assets/styles.css",
   "assets/content.js",
   "assets/details.js",
   "assets/events.js",
-  "galaxy/index.html",
-  "galaxy/map.js",
-  "galaxy/places.js",
-  "galaxy/map.css",
-  "galaxy/flight.js",
-  "galaxy/flight.mp3",
-  "galaxy/orbit.mp3",
-  "galaxy/sky.webp",
-  "galaxy/disc.webp",
+  ...pageScripts,
+  ...pageFiles("index.html", "map.css", "flight.mp3", "orbit.mp3", "sky.webp", "disc.webp"),
   "assets/app.js",
   "assets/effects.js",
   "assets/galaxy.js",
@@ -71,19 +66,24 @@ const ids = new Set(
   [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]),
 );
 const { groups, cases } = runInNewContext(readFileSync("assets/content.js", "utf8") + "\n({groups, cases})");
-const places = runInNewContext(readFileSync("galaxy/places.js", "utf8") + "\nplaces");
-const galaxy = readFileSync("galaxy/index.html", "utf8");
-for (const name of ["events", "galaxy"]) {
-  if (!galaxy.includes(`src="../assets/${name}.js?v=${version}"`))
-    errors.push(`Missing shared galaxy script: ${name}`);
-}
-if (!galaxy.includes('name="robots" content="noindex, nofollow, noarchive"'))
-  errors.push("The alternate page must be excluded from indexing");
-if (/galaxy\//.test(html + readFileSync("sitemap.xml", "utf8")))
-  errors.push("Keep the alternate page out of navigation and the sitemap");
-for (const c of cases) {
-  if (!places[c.id] || !existsSync(`galaxy/planet-${places[c.id][1]}.webp`))
-    errors.push(`Missing planet for ${c.id}`);
+const publicDocs = ["index.html", "sitemap.xml", "robots.txt", "README.md", "CHANGELOG.md", "site.webmanifest"]
+  .map(file => readFileSync(file, "utf8")).join("\n");
+for (const page of pages) {
+  const dir = join("pages", page);
+  const places = runInNewContext(readFileSync(join(dir,"places.js"), "utf8") + "\nplaces");
+  const entry = readFileSync(join(dir,"index.html"), "utf8");
+  for (const name of ["events", "galaxy"]) {
+    if (!entry.includes(`src="../assets/${name}.js?v=${version}"`))
+      errors.push(`Missing shared script: ${name}`);
+  }
+  if (!entry.includes('name="robots" content="noindex, nofollow, noarchive"'))
+    errors.push("Missing robots directive");
+  if (publicDocs.toLowerCase().includes(page.toLowerCase() + "/"))
+    errors.push("Unlisted URL found in public documents");
+  for (const c of cases) {
+    if (!places[c.id] || !existsSync(join(dir, `planet-${places[c.id][1]}.webp`)))
+      errors.push(`Missing planet for ${c.id}`);
+  }
 }
 const stages = [...html.matchAll(/class="step" href="#group-([^"]+)"[\s\S]*?class="eyebrow">([^<]+)/g)];
 if (stages.length !== groups.length) errors.push("Missing career stage");
@@ -111,9 +111,7 @@ for (const file of [
   "assets/content.js",
   "assets/details.js",
   "assets/events.js",
-  "galaxy/map.js",
-  "galaxy/places.js",
-  "galaxy/flight.js",
+  ...pageScripts,
   "assets/app.js",
   "assets/effects.js",
   "assets/galaxy.js",
