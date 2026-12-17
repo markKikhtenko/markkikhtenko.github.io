@@ -14,7 +14,8 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
   wordmark.querySelectorAll("use").forEach(use => use.setAttribute("href","#gate-arm"));
   gate.prepend(wordmark);
   // Reuse the unlocked media element for the soundtrack and menu music.
-  const audio = new Audio("flight.mp3");
+  const introTrack = "flight.mp3?v=2";
+  const audio = new Audio();
   let muted = false, frame, startTime, elapsed = 0, attempt = 0;
   let w, h, unit, scale, fly, orbitTop;
   const tau = 2*Math.PI;
@@ -43,7 +44,7 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
   }
   function selectAudio(intro) {
     audio.pause();
-    audio.src = intro ? "flight.mp3" : "orbit.mp3";
+    audio.src = intro ? introTrack : "orbit.mp3";
     audio.volume = intro ? .66 : .45;
     audio.loop = !intro;
   }
