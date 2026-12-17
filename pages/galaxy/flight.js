@@ -57,9 +57,8 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
   const particles = Array.from({length: 1750}, () => ({
     a: Math.random()*tau, z: Math.random(), r: .13+Math.random()*.87, size: Math.random()**3,
   }));
-  function glow(radius, color, aspect = 1) {
+  function glow(radius, color) {
     ctx.save();
-    ctx.scale(1,aspect);
     const gradient = ctx.createRadialGradient(0,0,0,0,0,radius);
     gradient.addColorStop(0, color);
     gradient.addColorStop(.24, color+"9a");
@@ -88,7 +87,6 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
     glow(radius*1.65,"#398aff");
     glow(radius,"#9fddff");
     glow(radius*.53,"#fbffff");
-    glow(radius*4.2,"#8acfff",.015);
     if (t>0) {
       const travel = 1-Math.exp(-age*2.9);
       const envelope = (1-ease(age/1.26))*ease(age/.085);
@@ -112,7 +110,6 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
       }
       ctx.globalAlpha = envelope*.66;
       glow(reach*1.17,"#3164ea");
-      glow(unit*.87,"#209afa",.012);
     }
     ctx.restore();
   }
@@ -159,30 +156,6 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
   function drawIntake(t) {
     const progress = (t-intake)/(collapse-intake);
     if (progress < 0 || progress > 1) return;
-    // Thin streams of starlight fade into the same luminous core as the disc.
-    const energy = ease(progress/.12)*(1-ease((progress-.87)/.13));
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = energy*.66;
-    glow(unit*.17, "#554a9c", .41);
-    glow(unit*.059, "#ffc992", .29);
-    glow(unit*.021, "#fffbf6", .65);
-    glow(unit*.32, "#faf3ca", .012);
-    ctx.scale(1,.74);
-    ctx.rotate(t*1.7);
-    for (let i=0; i<35; i++) {
-      const phase = (t*.8 + i*.618)%1;
-      const r = unit*(.022+.18*(1-phase)**2);
-      ctx.rotate(1.43);
-      ctx.globalAlpha = energy*Math.sin(phase*Math.PI)*.44;
-      ctx.strokeStyle = i%3 ? "#78bfff" : "#ffd29d";
-      ctx.lineWidth = unit*.0017;
-      ctx.beginPath();
-      ctx.moveTo(r,0);
-      ctx.quadraticCurveTo(r,-.36*r,.88*r,-.68*r);
-      ctx.stroke();
-    }
-    ctx.restore();
     // Map the full symbol sequence from the main intro to the time between
     // the blast and the camera pulling away from the vortex.
     fly ??= createIntroPictograms(ctx, {spaced: true});
@@ -218,6 +191,7 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
       ctx.globalAlpha = vortex*.29;
       glow(size*.24,"#388eff");
       glow(size*.49,"#0a409f");
+      glow(unit*.2,"#ffdfb1");
       ctx.globalAlpha = 1;
     }
     dust(t);
@@ -227,7 +201,6 @@ function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
       ctx.globalAlpha = pulse*.85;
       glow(unit*.24,"#5365ff");
       glow(unit*.071,"#eaffff");
-      glow(unit*.54,"#b7bfff",.013);
       ctx.globalAlpha = 1;
     }
     ctx.globalCompositeOperation = "source-over";

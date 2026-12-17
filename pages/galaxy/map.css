@@ -43,10 +43,6 @@ html, body {
   pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(ellipse 42% 31%, #fffef7 1%,#fff5cfcb 9%,#ffb75a5c 25%,#ff9b4935 39%,transparent 84%);
 }
-#core::before {
-  content: ""; position: absolute; inset:-5% -22%;
-  background: radial-gradient(ellipse 50% 1.2%, #fff7da, #ffae794d 40%, transparent);
-}
 #world .system {
   position: absolute; display: grid; place-items: center; left: 0; top: 0;
   width: 48px; height: 48px; border-radius: 50%; touch-action: none;
