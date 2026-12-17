@@ -1,17 +1,21 @@
 // The flash follows the attack of the edited soundtrack. Travel is measured
 // in seconds so the camera and particles stay in sync at different frame rates.
-function createFlight({canvas, galaxy, motion, projection, onFinish, trackEvent}) {
+function createFlight({canvas, galaxy, motion, project, onFinish, trackEvent}) {
   const cinema = canvas.parentElement;
   const world = document.querySelector("#world");
   const sound = document.querySelector("#sound");
   const play = document.querySelector("#launch");
-  const ctx = canvas.getContext("2d", {alpha:false});
-  const track = new Audio("flight.mp3");
-  const theme = new Audio("orbit.mp3");
-  theme.loop = true;
-  theme.volume = .45;
-  track.volume = .66;
-  let muted = true, userMuted = false, frame, startTime, elapsed = 0;
+  const ctx = canvas.getContext("2d");
+  const gate = document.querySelector("#gate");
+  const begin = document.querySelector("#begin");
+  const skip = document.querySelector("#skip");
+  const wordmark = document.querySelector("header h1").cloneNode(true);
+  wordmark.querySelector("#arm").id = "gate-arm";
+  wordmark.querySelectorAll("use").forEach(use => use.setAttribute("href","#gate-arm"));
+  gate.prepend(wordmark);
+  // Reuse the unlocked media element for the soundtrack and menu music.
+  const audio = new Audio("flight.mp3");
+  let muted = false, frame, startTime, elapsed = 0, attempt = 0;
   let w, h, unit, scale, fly, orbitTop;
   const tau = 2*Math.PI;
   const clamp = t => Math.max(0, Math.min(1, t));
@@ -20,26 +24,28 @@ function createFlight({canvas, galaxy, motion, projection, onFinish, trackEvent}
   const intake = 1.76;
   const collapse = 5.56;
   const duration = 8.6;
-  function setSound(on) {
-    muted = !on;
-    sound.ariaLabel = sound.title = on ? "Выключить звук" : "Включить звук";
-    sound.setAttribute("aria-pressed", String(on));
-    sound.querySelector("use").setAttribute("href", on ? "#volume" : "#silent");
-    play.title = userMuted ? "Посмотреть заставку без звука" : "Посмотреть заставку со звуком";
-    if (!on || cinema.hidden) track.pause();
-    if (!on || !cinema.hidden) theme.pause();
-    if (!on || document.hidden) return;
-    const audio = cinema.hidden ? theme : track;
-    // A user may unlock sound midway through an otherwise silent flight.
-    if (audio === track) track.currentTime = elapsed + (performance.now()-startTime)/1000;
-    audio.play().catch(error => {
-      if (error.name !== "AbortError" && audio === (cinema.hidden ? theme : track)) setSound(false);
-    });
+  function setMuted(value) {
+    muted = value;
+    audio.muted = muted;
+    sound.ariaLabel = sound.title = muted ? "Включить звук" : "Выключить звук";
+    sound.setAttribute("aria-pressed", String(!muted));
+    sound.querySelector("use").setAttribute("href", muted ? "#silent" : "#volume");
+    play.title = muted ? "Посмотреть заставку без звука" : "Посмотреть заставку со звуком";
   }
   function toggle() {
-    userMuted = !muted;
-    setSound(!userMuted);
-    trackEvent(userMuted ? "sound-off" : "sound-on", userMuted ? "Галактика · Звук выключен" : "Галактика · Звук включён");
+    if (!gate.hidden) return;
+    setMuted(!muted);
+    if (!muted && audio.paused) {
+      if (!cinema.hidden) audio.currentTime = elapsed+(performance.now()-startTime)/1000;
+      audio.play().catch(() => setMuted(true));
+    }
+    trackEvent(muted ? "sound-off" : "sound-on", muted ? "Галактика · Звук выключен" : "Галактика · Звук включён");
+  }
+  function selectAudio(intro) {
+    audio.pause();
+    audio.src = intro ? "flight.mp3" : "orbit.mp3";
+    audio.volume = intro ? .66 : .45;
+    audio.loop = !intro;
   }
   function resize() {
     w = innerWidth; h = innerHeight; unit = Math.min(w,h);
@@ -62,32 +68,51 @@ function createFlight({canvas, galaxy, motion, projection, onFinish, trackEvent}
     ctx.fillRect(-radius,-radius,2*radius,2*radius);
     ctx.restore();
   }
+  // Radiate from a thin shell in 3D. A few faster fragments escape ahead
+  // of the wave and the particles near the camera leave longer trails.
+  const ejecta = Array.from({length: 1450}, () => {
+    const z = Math.random()*2-1;
+    const a = Math.random()*tau;
+    const speed = (.42+.55*Math.random()**.34)*(1+.12*Math.sin(a*11+z*4));
+    const r = Math.sqrt(1-z*z)*speed;
+    return {x:r*Math.cos(a),y:r*Math.sin(a),z:z*speed,heat:Math.random()};
+  });
   function explosion(t) {
     const charge = ease(1+t/burst);
-    const wave = clamp(t/.86);
-    const flash = ease((t+.03)/.12)*(1-ease((t-.18)/.77));
-    const radius = unit*(.024+.065*charge+.64*flash);
+    const age = Math.max(0,t);
+    const flash = ease((t+.04)/.11)*Math.exp(-age*3.1);
+    const radius = unit*(.017+.039*charge+.32*flash);
     ctx.save();
-    ctx.globalAlpha = 1-ease(t/1.26);
-    glow(radius*2.7,"#1041bf");
-    glow(radius,"#58bbff");
-    glow(radius*.7,"#e7faff");
-    glow(radius*.52,"#ffffff");
-    glow(radius*3,"#90eeff",.015);
-    ctx.rotate(.72);
-    glow(radius*.95,"#bbfaff",.02);
-    ctx.rotate(1.57);
-    glow(radius*.95,"#bbfaff",.02);
-    if (wave > 0 && wave < 1) {
-      const r = unit * (1-(1-wave)**2)*.94;
-      ctx.globalAlpha = 1-wave;
-      const gradient = ctx.createRadialGradient(0,0,.7*r,0,0,r);
-      gradient.addColorStop(0,"#327aff00");
-      gradient.addColorStop(.68,"#408aff6b");
-      gradient.addColorStop(.8,"#9debff");
-      gradient.addColorStop(1,"#5daaff00");
-      ctx.fillStyle=gradient;
-      ctx.fillRect(-r,-r,2*r,2*r);
+    ctx.globalAlpha = 1-ease(age/.96);
+    glow(radius*3.9,"#143099");
+    glow(radius*1.65,"#398aff");
+    glow(radius,"#9fddff");
+    glow(radius*.53,"#fbffff");
+    glow(radius*4.2,"#8acfff",.015);
+    if (t>0) {
+      const travel = 1-Math.exp(-age*2.9);
+      const envelope = (1-ease(age/1.26))*ease(age/.085);
+      const reach = unit*.87*travel;
+      for (const p of ejecta) {
+        const perspective = 1/(1-.86*p.z*travel);
+        const x = p.x*perspective*reach;
+        const y = p.y*perspective*reach;
+        const tail = Math.max(.45,1-(1-travel)*.19*perspective);
+        ctx.globalAlpha = envelope*(.22+.78*p.heat);
+        ctx.strokeStyle = p.heat>.85 ? "#fff6e3" : p.heat>.5 ? "#88ddff" : "#4381ff";
+        ctx.lineWidth = (.28+p.heat*1.35)*perspective;
+        ctx.beginPath();
+        ctx.moveTo(x*tail,y*tail);
+        ctx.lineTo(x,y);
+        ctx.stroke();
+        if (p.heat>.79) {
+          ctx.fillStyle = "#ebfeff";
+          ctx.fillRect(x-1,y-1,2*perspective,2*perspective);
+        }
+      }
+      ctx.globalAlpha = envelope*.66;
+      glow(reach*1.17,"#3164ea");
+      glow(unit*.87,"#209afa",.012);
     }
     ctx.restore();
   }
@@ -105,7 +130,7 @@ function createFlight({canvas, galaxy, motion, projection, onFinish, trackEvent}
       const x = Math.cos(angle)*distance*expansion;
       const y = Math.sin(angle)*distance*expansion;
       const far = p.r < .34;
-      const fade = far ? .78 : ease(age/.16);
+      const fade = far ? .68 : .63*ease((age-.32)/.78);
       ctx.globalAlpha = fade*ease((duration-t-1)/2)*(.21+.79*p.size)*ease((1-depth)*7);
       const s = .48 + p.size/(depth+.2);
       if (far) {
@@ -154,98 +179,149 @@ function createFlight({canvas, galaxy, motion, projection, onFinish, trackEvent}
   }
   function draw(t) {
     const age = t-burst;
-    const end = projection();
-    const approach = ease((t-5.22)/2.62);
+    const pullback = ease((t-4.58)/1.14);
+    const approach = ease((t-5.22)/2.74);
+    const blend = ease((t-5.04)/.68);
+    // Fly into the actual interactive map. The perspective, cloud layers
+    // and star positions are identical before and after the controls appear.
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#010313";
-    ctx.fillRect(0,0,w,h);
-    ctx.translate(w/2+(end.cx-w/2)*approach,h/2+(end.cy-h/2)*approach);
-    ctx.globalCompositeOperation = "lighter";
+    ctx.clearRect(0,0,w,h);
     if (motion.matches) {
-      drawDisc(end.diameter,end.tilt,0,.4+.6*ease(t/4));
-      cinema.style.opacity = 1-ease((t-7.66)/.94);
+      project(1,.37,0);
       return;
     }
-    const pullback = ease((t-4.6)/1.08);
-    if (age > 0 && pullback < 1) {
-      const vortex = ease(age/.59)*(1-pullback);
-      const size = Math.hypot(w,h)*(.22+ease(age/1.5)*1.22)*(1-.92*pullback);
-      drawDisc(size,1,age*.98,vortex*.54);
-      drawDisc(size*1.25,1,age*.72,.28*vortex);
-      ctx.globalAlpha = vortex*.78;
-      glow(size*.22,"#388eff");
-      glow(size*.47,"#0a409f");
-      ctx.globalAlpha = 1;
+    if (t>5.04) {
+      const tilt = ease((t-5.3)/.93)*(1-ease((t-6.15)/1.74));
+      project(.068+.932*approach**1.5,.37-1.6*(1-approach),tilt,approach);
     }
-    if (pullback > 0) {
-      const size = end.diameter * (.047+.953*approach**2);
-      const flatten = .83-.66*ease((t-5.3)/.95)+(end.tilt-.17)*ease((t-6.25)/1.59);
-      drawDisc(size,flatten,-1.85*(1-approach),pullback);
+    ctx.fillStyle = "rgba(0,1,10,"+(1-blend)+")";
+    ctx.fillRect(0,0,w,h);
+    ctx.translate(w/2,h/2);
+    ctx.globalCompositeOperation = "lighter";
+    if (age>0 && pullback<1) {
+      const vortex = ease(age/.72)*(1-pullback);
+      const size = Math.hypot(w,h)*(.19+ease(age/1.25)*1.12)*(1-.9*pullback);
+      drawDisc(size,1,age*.86,vortex*.55);
+      drawDisc(size*1.16,1,age*.61+.38,vortex*.31);
+      ctx.globalAlpha = vortex*.56;
+      glow(size*.24,"#388eff");
+      glow(size*.49,"#0a409f");
+      ctx.globalAlpha = 1;
     }
     dust(t);
     if (age<1.26) explosion(age);
+    if (t>5 && t<6.18) {
+      const pulse = ease((t-5)/.43)*(1-ease((t-5.43)/.75));
+      ctx.globalAlpha = pulse*.85;
+      glow(unit*.24,"#5365ff");
+      glow(unit*.071,"#eaffff");
+      glow(unit*.54,"#b7bfff",.013);
+      ctx.globalAlpha = 1;
+    }
     ctx.globalCompositeOperation = "source-over";
     drawIntake(t);
     cinema.style.opacity = 1-ease((t-7.66)/.94);
   }
   function tick(now) {
     const clock = elapsed+Math.max(0,now-startTime)/1000;
-    const t = !track.paused && track.currentTime > clock-.45 ? track.currentTime : clock;
+    const t = !audio.paused && audio.currentTime>clock-.45 ? audio.currentTime : clock;
     if (t >= duration) return finish(true);
     draw(t);
     frame = requestAnimationFrame(tick);
   }
-  function resume() {
+  function showGate() {
+    gate.hidden = false;
+    canvas.hidden = true;
+    project(.87,.37,.22);
+    begin.focus({preventScroll:true});
+  }
+  async function resume(fromButton = false) {
     if (document.hidden) return;
+    const id = ++attempt;
+    gate.hidden = true;
+    canvas.hidden = false;
+    draw(elapsed);
+    if (!muted) {
+      try {
+        await audio.play();
+      } catch (error) {
+        if (id !== attempt) return;
+        // Don't run through the blast in silence if autoplay needs a gesture.
+        if (error.name === "NotAllowedError" && !fromButton) return showGate();
+        setMuted(true);
+      }
+    }
+    if (id !== attempt) return;
     startTime = performance.now();
-    setSound(!muted);
+    if (!elapsed) trackEvent("intro-start", "Галактика · Начало интро");
     frame = requestAnimationFrame(tick);
   }
-  function visibility() {
+  begin.onclick = () => {
+    skip.focus({preventScroll:true});
+    resume(true);
+  };
+  document.querySelector("#quiet").onclick = () => {
+    setMuted(true);
+    trackEvent("sound-off", "Галактика · Звук выключен");
+    skip.focus({preventScroll:true});
+    resume(true);
+  };
+  document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      theme.pause();
-      if (!cinema.hidden) {
-        track.pause();
-        cancelAnimationFrame(frame);
+      ++attempt;
+      audio.pause();
+      cancelAnimationFrame(frame);
+      if (!cinema.hidden && startTime != null) {
         elapsed += (performance.now()-startTime)/1000;
+        startTime = null;
       }
-    } else if (!cinema.hidden) resume();
-    else if (!muted) setSound(true);
-  }
-  document.addEventListener("visibilitychange", visibility);
+    } else if (!cinema.hidden) {
+      if (gate.hidden) resume();
+    } else if (!muted) audio.play().catch(() => setMuted(true));
+  });
   addEventListener("keydown", e => {
     if (cinema.hidden) return;
     if (e.key === "Escape") finish();
     if (e.key.toLowerCase() === "m") toggle();
   });
+  let firstFlight = true;
   function start() {
     if (!cinema.hidden) return;
-    trackEvent("intro-start", "Галактика · Начало интро");
     cinema.hidden = false;
     cinema.append(sound);
     world.inert = true;
     cinema.style.opacity = 1;
-    document.querySelector("#skip").focus();
-    muted = userMuted;
+    skip.focus({preventScroll:true});
+    selectAudio(true);
+    setMuted(firstFlight ? false : muted);
+    firstFlight = false;
     elapsed = 0;
+    startTime = null;
     resize();
     addEventListener("resize", resize);
     resume();
   }
   function finish(completed = false) {
     if (cinema.hidden) return;
+    ++attempt;
     trackEvent(completed ? "intro-complete" : "intro-skip", completed ? "Галактика · Интро досмотрено" : "Галактика · Интро пропущено");
     cancelAnimationFrame(frame);
     removeEventListener("resize", resize);
-    track.pause();
     document.querySelector(".tools").prepend(sound);
+    gate.hidden = true;
     cinema.hidden = true;
     world.inert = false;
     canvas.width = canvas.height = 1;
     fly = null;
-    setSound(!muted);
+    selectAudio(false);
+    if (!muted && !document.hidden) audio.play().catch(error => {
+      if (cinema.hidden && error.name !== "AbortError") setMuted(true);
+    });
     onFinish();
   }
+  // Direct links start on the map without taking over audio playback.
+  selectAudio(false);
+  setMuted(true);
   return {start, skip: () => finish(), toggle};
 }
