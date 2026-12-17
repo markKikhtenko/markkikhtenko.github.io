@@ -3288,7 +3288,7 @@ dialog::backdrop {
   transition: color .25s, text-shadow .25s;
   touch-action: manipulation;
   user-select: none;
-  text-shadow: 0 0 9px #a4acff60;
+  text-shadow: 0 0 10px #a4acff75;
 }
 .footer-secret-spark {
   position: relative;
@@ -3296,42 +3296,60 @@ dialog::backdrop {
   place-items: center;
   width: 18px;
   height: 18px;
-  color: #b7c1ff;
+  color: #f0d4a0;
   flex: 0 0 18px;
 }
 .footer-secret-spark svg {
   display: block;
   width: 15px;
   height: 15px;
-  filter: drop-shadow(0 0 5px #9caaff);
+  filter: drop-shadow(0 0 6px #f4c879a0);
   transition: transform .25s, filter .25s;
 }
 .footer-secret-spark::before {
   content: "";
   position: absolute;
   inset: -4px;
-  border: 1px solid #aeb9ff45;
+  border: 1px solid #e8c58a65;
   border-radius: 50%;
-  box-shadow: 0 0 12px #9eadff35;
+  box-shadow: 0 0 14px #e8c58a40;
   pointer-events: none;
   opacity: .6;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .footer-secret:not([data-taps]):not(:hover):not(:focus-visible) {
-    animation: footer-secret-hint 3.8s ease-in-out infinite;
+  .footer-secret:not([data-taps]):not(:focus-visible) {
+    animation: footer-secret-hint 7s ease-in-out infinite;
   }
-  .footer-secret:not([data-taps]):not(:hover):not(:focus-visible) .footer-secret-spark::before {
-    animation: footer-secret-ring 3.8s ease-out infinite;
+  .footer-secret:not([data-taps]):not(:focus-visible) .footer-secret-spark::before {
+    animation: footer-secret-ring 7s ease-out infinite;
+  }
+  .footer-secret:not([data-taps]):not(:focus-visible) .footer-secret-spark svg {
+    animation: footer-secret-twinkle 7s ease-in-out infinite;
   }
 }
 @keyframes footer-secret-hint {
-  0%, 100% { color: #d7ddff; text-shadow: 0 0 8px #a4acff55; }
-  45% { color: #fff; text-shadow: 0 0 9px #c4ccff, 0 0 23px #9eadffaa; }
+  0%, 30%, 78%, 100% { color: #d7ddff; text-shadow: 0 0 10px #a4acff75; }
+  49%, 57% { color: #fff3dc; text-shadow: 0 0 12px #ffdf9aaa, 0 0 28px #e4ab6566; }
 }
 @keyframes footer-secret-ring {
-  0%, 100% { transform: scale(.85); opacity: .25; }
-  55% { transform: scale(1.35); opacity: .9; }
-  80% { transform: scale(1.5); opacity: .12; }
+  0%, 34%, 100% { transform: scale(.85); opacity: .25; }
+  48% { transform: scale(1); opacity: .9; }
+  70%, 85% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes footer-secret-twinkle {
+  0%, 30%, 78%, 100% { transform: scale(1); opacity: .82; }
+  49%, 57% { transform: scale(1.24); opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-secret:not([data-taps]):hover,
+  .footer-secret:not([data-taps]):hover .footer-secret-spark::before,
+  .footer-secret:not([data-taps]):hover .footer-secret-spark svg {
+    animation: none;
+  }
+  .footer-secret:hover .footer-secret-spark svg {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 9px #ffd68f);
+  }
 }
 .footer-secret:hover, .footer-secret:focus-visible {
   color: #fff;
