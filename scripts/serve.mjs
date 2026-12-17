@@ -10,6 +10,9 @@ const types = {
   ".ico": "image/x-icon",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".mp3": "audio/mpeg",
+  ".pdf": "application/pdf",
+  ".webp": "image/webp",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
@@ -22,8 +25,14 @@ createServer((request, response) => {
   const pathname = decodeURIComponent(
     new URL(request.url, "http://localhost").pathname,
   );
-  const relative =
-    pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  if (pathname === "/galaxy") {
+    response.writeHead(308, { location: "/galaxy/" });
+    response.end();
+    return;
+  }
+  const relative = pathname === "/downloads/Mark_Kikhtenko_CV.pdf"
+    ? "dist" + pathname
+    : pathname.replace(/^\/+/, "") + (pathname.endsWith("/") ? "index.html" : "");
   const file = normalize(join(root, relative));
 
   if (
