@@ -339,22 +339,10 @@ dialog.project[open] {display:flex;flex-direction:column;}
 .project .vista .sphere {right:7%;transform:translateY(-39%) rotate(var(--angle));}
 .project .vista h2 {font-size:clamp(23px,3vw,32px);line-height:1.14;margin:7px 0 10px;text-wrap:pretty;}
 .specialty {font-size:13px;font-weight:650;color:#bce5ff;}
-.chapters {
-  flex:none;display:flex;gap:clamp(20px,4vw,36px);padding:0 var(--pad);
-  background:#071839;border-block:1px solid #9edbff44;
-}
-.chapters button {
-  position:relative;background:none;color:#b1ceec;border:0;padding:13px 0;
-  font:750 15px/1.2 var(--sans);white-space:nowrap;
-}
-.chapters button:hover {color:#fff;}
-.chapters button[aria-pressed=true] {color:#ffdc68;}
-.chapters button[aria-pressed=true]::after {
-  content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:4px;
-  background:#ffdf66;box-shadow:0 0 12px #ffbf4577;
-}
-.reading {flex:1;overflow:auto;overscroll-behavior:contain;padding:22px var(--pad);outline-offset:-3px;scrollbar-width:thin;}
-.reading section > p,.reading .detail-section :is(li,p) {font-size:15px;line-height:1.63;color:#e0eafa;}
+.reading {flex:1;overflow:auto;overscroll-behavior:contain;outline-offset:-3px;scrollbar-width:thin;}
+.reading .vista {border-bottom:1px solid #9edbff44;}
+.report {padding:22px var(--pad) 30px;}
+.report > p,.reading .detail-section :is(li,p) {font-size:15px;line-height:1.63;color:#e0eafa;}
 .reading .detail-section {margin:23px 0 0;}
 .reading .detail-section:first-child {margin:0;}
 .reading .detail-section h3 {font:800 17px/1.35 var(--sans);text-transform:none;letter-spacing:0;color:#9be7ff;margin-bottom:8px;}
@@ -388,9 +376,8 @@ dialog.project[open] {display:flex;flex-direction:column;}
   .project .vista .sphere {right:-17px;top:44%;}
   .project .vista h2 {font-size:clamp(18px,5.3vw,24px);margin:7px 0;}
   .project .vista small,.specialty {font-size:11px;}
-  .chapters button {font-size:14px;}
-  .reading {padding-block:17px;}
-  .reading section > p,.reading .detail-section :is(li,p) {font-size:14px;}
+  .report {padding-block:17px 24px;}
+  .report > p,.reading .detail-section :is(li,p) {font-size:14px;}
   .reading .detail-metrics {display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:16px 0;}
   .reading .detail-metric,.reading .detail-metric + .detail-metric {padding:0;border:0;}
   .reading .detail-metric span {font-size:12px;}
@@ -403,6 +390,5 @@ dialog.project[open] {display:flex;flex-direction:column;}
   .project .dialogbar,.project .dialog-controls {padding-block:4px;}
   .project .vista {--size:57px;padding:8px 90px 8px var(--pad);}
   .project .vista h2 {font-size:17px;margin:0;}
-  .project .vista small,.specialty {display:none;}
-  .chapters button {padding:9px 0;font-size:13px;}
+  .project .vista small,.specialty {font-size:11px;}
 }

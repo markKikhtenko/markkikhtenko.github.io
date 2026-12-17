@@ -336,45 +336,29 @@
   function showProject(c, i, group) {
     const model = document.createElement("template");
     model.innerHTML = detail(c);
-    const sections = {overview:[], work:[], diagrams:[]};
-    for (const item of model.content.children) {
-      if (item.matches(".eyebrow,h2")) continue;
-      if (item.querySelector(".schematic,.engineering-industries")) sections.diagrams.push(item);
-      else if (item.matches(".detail-section:not(.outcome,.case-recognition)") && !item.querySelector(".source-links"))
-        sections.work.push(item);
-      else sections.overview.push(item);
-    }
-    const names = {overview:"Обзор",work:"Мой вклад",diagrams:"Схемы"};
-    const parts = Object.keys(names).filter(key => sections[key].length);
+    // The title and specialty already appear in the planet banner.
+    const content = model.content;
+    content.querySelector(".eyebrow").remove();
+    content.querySelector("h2").remove();
+    const metrics = content.querySelector(".detail-metrics");
+    if (metrics) metrics.after(content.querySelector(".outcome"));
     const prev = cases.at(i-1), next = cases[(i+1)%cases.length];
     const body = $(".dialogbody");
     $("#location").textContent = "Проект " + (i+1) + " / " + cases.length;
-    body.innerHTML = `<div class="vista" style="${planetStyle(places[c.id])}">${globe}
-      <small>${esc(group.title)} · ${esc(group.period)}</small>
-      <h2 id="dialogTitle">${esc(c.title)}</h2>
-      <span class="specialty">${esc(c.type)}</span></div>
-      <div class="chapters" role="group" aria-label="Разделы проекта">
-        ${parts.map(key=>`<button aria-controls="part-${key}" aria-pressed="${key==="overview"}">${names[key]}</button>`).join("")}
-      </div>
-      <div class="reading" tabindex="0">
-        ${parts.map(key=>`<section id="part-${key}" aria-label="${names[key]}" ${key==="overview"?"":"hidden"}></section>`).join("")}
-      </div>
+    body.innerHTML = `<article class="reading" aria-labelledby="dialogTitle" tabindex="0">
+        <div class="vista" style="${planetStyle(places[c.id])}">${globe}
+          <small>${esc(group.title)} · ${esc(group.period)}</small>
+          <h2 id="dialogTitle">${esc(c.title)}</h2>
+          <span class="specialty">${esc(c.type)}</span>
+        </div>
+        <div class="report"></div>
+      </article>
       <div class="dialog-controls">
         <button class="capsule" data-project="${prev.id}" aria-label="Предыдущий проект" title="${esc(places[prev.id][0])}">‹ <span>${esc(places[prev.id][0])}</span></button>
         <button class="capsule" data-page="projects">Все проекты</button>
         <button class="capsule" data-project="${next.id}" aria-label="Следующий проект" title="${esc(places[next.id][0])}"><span>${esc(places[next.id][0])}</span> ›</button>
       </div>`;
-    const buttons = [...body.querySelectorAll(".chapters button")];
-    for (const [j,key] of parts.entries()) {
-      $("#part-"+key).append(...sections[key]);
-      buttons[j].onclick = () => {
-        for (const [k,name] of parts.entries()) {
-          buttons[k].setAttribute("aria-pressed",String(k===j));
-          $("#part-"+name).hidden = k!==j;
-        }
-        $(".reading").scrollTop = 0;
-      };
-    }
+    body.querySelector(".report").append(content);
   }
   function route() {
     const hash = location.hash.slice(1);
