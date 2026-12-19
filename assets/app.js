@@ -38,13 +38,14 @@ function showLab(enabled) {
   const grid = labPanel.querySelector(".lab-grid");
   if (!enabled || grid.childElementCount) return;
   grid.innerHTML = labProjects.map((project, i) => `
-    <article class="lab-card" data-preview="${esc(project.image)}">
-      <div class="lab-preview"><img src="assets/lab/${esc(project.image)}.png" alt="" loading="lazy"></div>
+    <article class="lab-card${project.feature ? " lab-feature" : ""}" data-preview="${esc(project.image)}"${project.feature ? ` id="${esc(project.feature)}"` : ""}>
+      <div class="lab-preview"><img src="assets/lab/${esc(project.cover || project.image + ".png")}" alt="" loading="lazy"></div>
       <div class="lab-info">
-        <div class="eyebrow">${String(i + 1).padStart(2, "0")} / ${esc(project.category)}</div>
-        <h3><button type="button" aria-haspopup="dialog" data-lab="${i}">${esc(project.name)} ${arrow}</button></h3>
+        <div class="eyebrow">${String(i + 1).padStart(2, "0")} / ${project.feature ? "Избранный проект · " : ""}${esc(project.category)}</div>
+        <h3><button type="button" aria-haspopup="dialog" data-lab="${i}">${esc(project.name)} ${project.feature ? "" : arrow}</button></h3>
         <p>${esc(project.summary)}</p>
         ${labTags(project)}
+        ${project.feature ? `<span class="lab-read" aria-hidden="true">Как устроен проект ${arrow}</span>` : ""}
       </div>
     </article>`).join("");
 }
@@ -67,11 +68,16 @@ labPanel.addEventListener("click", (event) => {
           <li><h4>${esc(title)}</h4><p>${esc(explanation)}</p></li>`).join("")}
       </ol>
     </section>
+    ${project.example ? `<section class="lab-story lab-spotlight">
+      <h3>${esc(project.example.title)}</h3>
+      <p>${esc(project.example.text)}</p>
+    </section>` : ""}
     <figure class="lab-example">
       <img class="lab-screen" src="assets/lab/${esc(project.image)}.png" alt="${esc(project.alt)}">
       <figcaption>${esc(project.caption)}</figcaption>
     </figure>
-    ${project.url ? `<a class="button" href="${esc(project.url)}" target="_blank" rel="noopener">Код на GitHub ${arrow}</a>` : ""}`;
+    ${project.repositories ? `<div class="lab-repositories">${project.repositories.map(([name, url]) =>
+      `<a class="button" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} на GitHub ${arrow}</a>`).join("")}</div>` : ""}`;
   showProjectDialog();
 });
 
@@ -252,7 +258,7 @@ $("#closeDialog").addEventListener("click", closeCase);
 $("#printBtn").addEventListener("click", () => window.print());
 async function followCaseLink() {
   const hash = location.hash;
-  if (hash === "#lab") showLab(true);
+  if (hash === "#lab" || hash === "#router-lab") showLab(true);
   else if (!hash || hash === "#projects" || hash.startsWith("#group-")) showLab(false);
   if (!hash.startsWith("#case-")) return closeCase();
   const id = hash.slice(6);

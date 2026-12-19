@@ -67,6 +67,8 @@ const ids = new Set(
 );
 const { groups, cases, labProjects } = runInNewContext(readFileSync("assets/content.js", "utf8") + "\n({groups, cases, labProjects})");
 for (const project of labProjects) {
+  if (project.cover && !existsSync(join(root, "assets", "lab", project.cover)))
+    errors.push(`Missing lab cover for ${project.name}`);
   if (!existsSync(join(root, "assets", "lab", project.image + ".png")))
     errors.push(`Missing lab screenshot for ${project.name}`);
   if (!project.question || !project.scenario || !project.caption ||
