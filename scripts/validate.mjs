@@ -65,7 +65,14 @@ for (const fragment of requiredFragments) {
 const ids = new Set(
   [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]),
 );
-const { groups, cases } = runInNewContext(readFileSync("assets/content.js", "utf8") + "\n({groups, cases})");
+const { groups, cases, labProjects } = runInNewContext(readFileSync("assets/content.js", "utf8") + "\n({groups, cases, labProjects})");
+for (const project of labProjects) {
+  if (!existsSync(join(root, "assets", "lab", project.image + ".png")))
+    errors.push(`Missing lab screenshot for ${project.name}`);
+  if (!project.question || !project.scenario || !project.caption ||
+      !project.decisions?.length || project.decisions.some(([title, text]) => !title || !text))
+    errors.push(`Incomplete lab description for ${project.name}`);
+}
 const publicDocs = ["index.html", "sitemap.xml", "robots.txt", "README.md", "CHANGELOG.md", "site.webmanifest"]
   .map(file => readFileSync(file, "utf8")).join("\n");
 for (const page of pages) {

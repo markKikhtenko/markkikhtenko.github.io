@@ -20,6 +20,61 @@ let currentFilter = "all",
   activeCase = null,
   lastFocus = null;
 const dialog = $("#caseDialog");
+const workPanel = $("#workProjects");
+const labPanel = $("#labProjects");
+
+function labTags(project) {
+  return `<div class="tags">${project.tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}</div>`;
+}
+
+function showLab(enabled) {
+  if (enabled === workPanel.hidden) return;
+  workPanel.hidden = enabled;
+  labPanel.hidden = !enabled;
+  document.querySelectorAll(".project-switch a").forEach((link) => {
+    if ((link.hash === "#lab") === enabled) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  const grid = labPanel.querySelector(".lab-grid");
+  if (!enabled || grid.childElementCount) return;
+  grid.innerHTML = labProjects.map((project, i) => `
+    <article class="lab-card" data-preview="${esc(project.image)}">
+      <div class="lab-preview"><img src="assets/lab/${esc(project.image)}.png" alt="" loading="lazy"></div>
+      <div class="lab-info">
+        <div class="eyebrow">${String(i + 1).padStart(2, "0")} / ${esc(project.category)}</div>
+        <h3><button type="button" aria-haspopup="dialog" data-lab="${i}">${esc(project.name)} ${arrow}</button></h3>
+        <p>${esc(project.summary)}</p>
+        ${labTags(project)}
+      </div>
+    </article>`).join("");
+}
+
+labPanel.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-lab]");
+  if (!button) return;
+  const project = labProjects[button.dataset.lab];
+  lastFocus = button;
+  $("#dialogLabel").textContent = "Инженерная лаборатория";
+  $("#dialogContent").innerHTML = `
+    <h2 id="dialogTitle">${esc(project.name)}</h2>
+    <p>${esc(project.summary)}</p>
+    ${labTags(project)}
+    <section class="lab-story">
+      <h3>${esc(project.question)}</h3>
+      <p>${esc(project.scenario)}</p>
+      <ol class="lab-decisions">
+        ${project.decisions.map(([title, explanation]) => `
+          <li><h4>${esc(title)}</h4><p>${esc(explanation)}</p></li>`).join("")}
+      </ol>
+    </section>
+    <figure class="lab-example">
+      <img class="lab-screen" src="assets/lab/${esc(project.image)}.png" alt="${esc(project.alt)}">
+      <figcaption>${esc(project.caption)}</figcaption>
+    </figure>
+    ${project.url ? `<a class="button" href="${esc(project.url)}" target="_blank" rel="noopener">Код на GitHub ${arrow}</a>` : ""}`;
+  showProjectDialog();
+});
+
 function applyFilter(f) {
   currentFilter = f;
   let shown = 0;
@@ -44,6 +99,7 @@ function applyFilter(f) {
 function openCase(id, fromHash = false) {
   const c = cases.find((x) => x.id === id);
   if (!c) return;
+  showLab(false);
   if (!dialog.open) lastFocus = document.activeElement;
   else if (!motionPreference.matches)
     $("#dialogContent").animate(
@@ -61,6 +117,15 @@ function openCase(id, fromHash = false) {
   $("#dialogContent").innerHTML =
     detail(c) +
     `<div class="dialog-controls">${i > 0 ? `<button class="button" data-open="${visible[i - 1].id}">← Предыдущий</button>` : ""}${i >= 0 && i < visible.length - 1 ? `<button class="button" data-open="${visible[i + 1].id}">Следующий →</button>` : ""}<button class="button" id="copyCase">Копировать описание</button></div>`;
+  showProjectDialog();
+  if (isNewCase) window.trackPortfolioEvent?.("case-" + c.id, "CASE " + c.num + " · " + c.title);
+  if (!fromHash) {
+    try {
+      history.replaceState(null, "", "#case-" + id);
+    } catch {}
+  }
+}
+function showProjectDialog() {
   if (!dialog.open) {
     dialog.showModal();
     document.documentElement.classList.add("dialog-open");
@@ -68,12 +133,6 @@ function openCase(id, fromHash = false) {
   }
   dialog.scrollTop = 0;
   $("#closeDialog").focus();
-  if (isNewCase) window.trackPortfolioEvent?.("case-" + c.id, "CASE " + c.num + " · " + c.title);
-  if (!fromHash) {
-    try {
-      history.replaceState(null, "", "#case-" + id);
-    } catch {}
-  }
 }
 function closeCase() {
   if (dialog.open) dialog.close();
@@ -150,10 +209,11 @@ function visitStage(link) {
   fading?.cancel();
   const heading = $(link.hash);
   const group = heading.closest(".group");
-  if (group.querySelector(".case.hidden")) {
+  if (workPanel.hidden || group.querySelector(".case.hidden")) {
     // Restore the full group without jumping when earlier rows reappear.
     const top = link.getBoundingClientRect().top;
-    applyFilter("all");
+    showLab(false);
+    if (group.querySelector(".case.hidden")) applyFilter("all");
     window.scrollBy({ top: link.getBoundingClientRect().top - top, behavior: "instant" });
   }
   clearTimeout(highlightTimer);
@@ -192,6 +252,8 @@ $("#closeDialog").addEventListener("click", closeCase);
 $("#printBtn").addEventListener("click", () => window.print());
 async function followCaseLink() {
   const hash = location.hash;
+  if (hash === "#lab") showLab(true);
+  else if (!hash || hash === "#projects" || hash.startsWith("#group-")) showLab(false);
   if (!hash.startsWith("#case-")) return closeCase();
   const id = hash.slice(6);
   if (cases.some((item) => item.id === id)) return openCase(id, true);
